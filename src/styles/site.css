@@ -75,6 +75,7 @@ a {
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
+  margin: 0 !important; /* (a .sticky video's bleed margin would leave a strip uncovered) */
 }
 .fixed-bg > .n img,
 .fixed-bg > video.n {
@@ -1102,4 +1103,8 @@ html.fit,
 html.fit body {
   height: 100%;
   overflow: hidden;
+}
+/* (centred in the window when the window is taller than the page; the view is zoomed) */
+html.fit .view {
+  margin-top: calc(var(--fit-top, 0px) / var(--z));
 }

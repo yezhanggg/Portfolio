@@ -1,0 +1,156 @@
+---
+// Where the QR code on /professional leads: Ye's contact card, nothing else. The email copies on a
+// tap; LinkedIn opens. Mostly opened on a phone straight from the camera, so it fits any width.
+import Base from "../layouts/Base.astro";
+
+const EMAIL = "yezhang2003@gmail.com";
+const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
+---
+
+<Base title="YE ZHANG | CONTACT" description={`Contact Ye Zhang: ${EMAIL}`} noChat>
+  <main class="card">
+    <div class="card-in">
+      <h1 class="card-name">YE ZHANG</h1>
+      <ul class="card-rows">
+        <li>
+          <button class="card-row" type="button" data-copy={EMAIL}>
+            <span class="card-label">EMAIL</span>
+            <span class="card-value">{EMAIL}</span>
+            <span class="card-say" aria-live="polite">COPY</span>
+          </button>
+        </li>
+        <li>
+          <a class="card-row" href={LINKEDIN} target="_blank" rel="noopener">
+            <span class="card-label">LINKEDIN</span>
+            <span class="card-value">Ye Zhang</span>
+            <span class="card-say">OPEN</span>
+          </a>
+        </li>
+    </ul>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const b = document.querySelector<HTMLButtonElement>("[data-copy]")!;
+  const say = b.querySelector(".card-say")!;
+  let t = 0;
+  b.addEventListener("click", async () => {
+    const text = b.dataset.copy!;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      ta.remove();
+    }
+    say.textContent = ok ? "COPIED" : "HOLD TO COPY";
+    b.classList.toggle("copied", ok);
+    clearTimeout(t);
+    t = window.setTimeout(() => ((say.textContent = "COPY"), b.classList.remove("copied")), 1800);
+  });
+</script>
+
+<style>
+  /* Pinned to the window: nothing to scroll, no rubber-band on a phone. */
+  :global(html),
+  :global(body) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .card {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: "dinneuzeitgroteskltw01-_812426", sans-serif;
+    touch-action: none;
+  }
+  .card-in {
+    width: min(560px, 100%);
+    zoom: var(--uz, 1);
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .card-name {
+    margin: 0 0 36px;
+    font-size: clamp(40px, 12vw, 64px);
+    font-weight: inherit;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+  .card-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .card-rows li {
+    border-top: 1px solid #e5e5e5;
+  }
+  .card-row {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 16px;
+    padding: 22px 0;
+  }
+  .card-label {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: #767676;
+  }
+  .card-value {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease, letter-spacing 0.2s ease;
+  }
+  .card-say {
+    font: 11px/1 "Courier New", Courier, monospace;
+    letter-spacing: 0.12em;
+    color: #9a9a9a;
+    transition: color 0.2s ease;
+  }
+  .card-row:hover .card-value,
+  .card-row:focus-visible .card-value {
+    color: #c7c7c7;
+    font-style: italic;
+    letter-spacing: 0.03em;
+  }
+  .card-row:hover .card-say,
+  .card-row:focus-visible .card-say,
+  .card-row.copied .card-say {
+    color: #000;
+  }
+  @media (max-width: 420px) {
+    .card-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 8px;
+    }
+    .card-label {
+      grid-column: 1 / -1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-in {
+      animation: none;
+    }
+  }
+</style>

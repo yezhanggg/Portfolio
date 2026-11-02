@@ -82,8 +82,8 @@ function fixNodes(nodes, page) {
   return out;
 }
 
-// New entries on the /portfolio menu: the ZHAENG pages, the mini-apps and the blueprint figures
-// (public/how-to-rebuild-everything), styled like the existing "Clouds | Archive" row, and a BACK
+// New entries on the /portfolio menu: the ZHAENG pages and the mini-apps, styled like the existing
+// "Clouds | Archive" row (BLUEPRINT, to public/how-to-rebuild-everything, was taken off), and a BACK
 // in the empty band at the top centre, to /notice where CREATIVE and PROFESSIONAL are chosen.
 function addPortfolioEntries(page) {
   const entry = (like, label, href, box, labelW) => ({
@@ -97,7 +97,6 @@ function addPortfolioEntries(page) {
     d.nodes.push(
       entry(dLike, "ZHAENG", "/zhaeng/1", [174, 735, 128, 60], 80),
       entry(dLike, "Features", "/features/", [302, 735, 128, 60], 88),
-      entry(dLike, "BLUEPRINT", "/how-to-rebuild-everything/", [174, 795, 256, 60], 118),
       entry(dLike, "BACK", "/notice", [425, 34, 130, 60], 62),
     );
     if (dLine) d.nodes.push({ ...dLine, box: [dLine.box[0], 762, dLine.box[2], dLine.box[3]] });
@@ -105,7 +104,7 @@ function addPortfolioEntries(page) {
   const m = page.views.mobile;
   const mLike = m.nodes.find((n) => n.label === "Archive");
   if (mLike) {
-    const shift = 147;
+    const shift = 96; // room for the two rows added below
     for (const n of m.nodes) {
       if (n.box[1] >= 560) {
         n.box = [n.box[0], n.box[1] + shift, n.box[2], n.box[3]];
@@ -116,7 +115,6 @@ function addPortfolioEntries(page) {
     m.nodes.push(
       entry(mLike, "ZHAENG", "/zhaeng/1", [-2, 498, 201, 51], 42),
       entry(mLike, "Features", "/features/", [-2, 549, 201, 51], 46),
-      entry(mLike, "BLUEPRINT", "/how-to-rebuild-everything/", [-2, 600, 201, 51], 59),
       entry(mLike, "BACK", "/notice", [115, 6, 90, 36], 34),
     );
   }
@@ -389,7 +387,7 @@ function aboutMeFits(page) {
   const form = (n) => n.type === "input" || (n.type === "button" && n.label === "SEND") || (n.type === "text" && /wanna say something/i.test(n.html || ""));
   // [y from, shift] for the rest, top to bottom
   const at = {
-    desktop: { moves: [[880, -304]], email: [290, 400], height: 730 },
+    desktop: { moves: [[880, -304]], email: [290, 400], height: 844 }, // (as much room under the email as above the first line)
     mobile: { moves: [[77, -37], [200, -46], [260, -54], [570, -56], [1000, -445]], email: [40, 240], height: 700 },
   };
   for (const [name, view] of Object.entries(page.views)) {
@@ -420,6 +418,20 @@ function zhaengTour(page) {
   page.tour = { at: i + 1, of: ZHAENG_TOUR.length, href: last ? "/portfolio" : `/zhaeng/${ZHAENG_TOUR[i + 1]}`, label: last ? "EXIT" : "CONTINUE" };
 }
 
+// Any link left to the old /home (removed: src/lib/site.js), mostly HOME on phone layouts, goes
+// where singleHome sends the desktop ones.
+function oldHomeLinks(page) {
+  const fix = (nodes) => {
+    for (const n of nodes) {
+      if (n.href === OLD_HOME || n.href === "/home") n.href = "/notice";
+      if (n.html) n.html = n.html.replaceAll(`href="${OLD_HOME}"`, 'href="/notice"');
+      if (n.children) fix(n.children);
+      if (n.slides) fix(n.slides);
+    }
+  };
+  for (const view of Object.values(page.views)) fix(view.nodes);
+}
+
 export function applyFixups(page) {
   for (const view of Object.values(page.views)) view.nodes = fixNodes(view.nodes, page);
   newEmail(page);
@@ -435,5 +447,6 @@ export function applyFixups(page) {
   if (page.site === "yz" && page.slug === "index") disperseGrid(page);
   if (page.site === "yz" && page.slug === "aboutme") aboutMeFits(page);
   if (page.site === "yz") singleHome(page);
+  oldHomeLinks(page);
   return page;
 }
