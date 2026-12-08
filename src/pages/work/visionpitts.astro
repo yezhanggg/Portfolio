@@ -7,10 +7,12 @@ const M = "/media/work/visionpitts";
 const big = (name, alt) => ({ src: `${M}/${name}`, w: ["1200", "2000"], alt });
 
 const p = {
-  index: "01 / 02",
+  index: "01 / 06",
   title: "VisionPitts",
   year: "2026",
   accent: "#7c3aed",
+  site: "ye-zhang-vision-pitts.vercel.app",
+  hero: { video: { src: `${M}/chat.mp4`, poster: `${M}/chat-poster.jpg`, alt: "VisionPitts: the start page, a flight over Pittsburgh and a question typed to its chat." }, },
   tagline: ["Great decisions need vision.", "We give you one."],
   summary: "VisionPitts: a free, live map that matches Pittsburgh neighborhoods with the kinds of new housing that fit them.",
   meta: [
@@ -22,6 +24,7 @@ const p = {
   links: [
     { label: "OPEN THE TOOL", href: "https://ye-zhang-vision-pitts.vercel.app" },
     { label: "WATCH THE DEMO", href: "https://youtu.be/Djrm4iL432Y" },
+    { label: "CODE", href: "https://github.com/yezhanggg/Ye-Zhang-Vision-Pitts" },
   ],
   cards: [
     { src: `${M}/hero`, w: ["1600", "2400"], alt: "VisionPitts: Pittsburgh's census tracts in teal and dark red on a grey map, Downtown outlined." },
@@ -35,6 +38,7 @@ const p = {
   features: [
     {
       title: "Explore",
+      video: { src: `${M}/explore.mp4`, poster: `${M}/explore-poster.jpg`, alt: "Explore: zooming into Pittsburgh, opening South Side Flats and tilting the map into 3D." },
       text: "A 3D map of the city and the county. Pick a boundary (census tract, block group, ZIP code or one of 129 municipalities), colour it by any of 37 census figures or by land use and zoning, and click a place for a summary against the city and the county, with rent and income back to 2014.",
       image: big("explore", "Explore: Hazelwood outlined on a 3D map, with its population, income, rent, renters and owners, housing stock and cost burden beside it."),
     },
@@ -87,7 +91,7 @@ const p = {
     "RentHub listings licensed through Dewey Data, shown only as area summaries",
     "OpenFreeMap, Mapterhorn, Photon, U.S. Census Geocoder",
   ],
-  next: { title: "Market Intelligence", href: "/work/market-intelligence" },
+  next: { title: "Market Intelligence", href: "/work/market-intelligence", card: "/media/work/market-intelligence/card-1", description: "One research platform for a multifamily investment team: markets, counties, rent rolls and T-12s." },
 };
 ---
 

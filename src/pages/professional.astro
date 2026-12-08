@@ -1,10 +1,11 @@
 ---
-// The professional side of the site (CREATIVE / PROFESSIONAL on /notice): Ye's AI solutions.
+// The professional side of the site (CREATIVE / PROFESSIONAL on /notice): Ye's portfolio.
 // It opens on a QR code filling the screen. Click it and the code becomes a city: the streets open,
 // a building grows out of every black module and the camera tilts down to the corner while the
-// city settles at the left of the page, beside the projects (src/scripts/qr-city.js). Drag the
-// city to turn it; click it and it folds back into the code. Each project opens its own page under
-// /work (src/pages/work); pointing at one deals its three colour cards out over the city.
+// city settles at the left of the page, beside the work (src/scripts/qr-city.js). Drag the city to
+// turn it; click it and it folds back into the code in its place, beside the work. The work is a
+// wheel of project cards: scroll (or drag, swipe, the arrow keys) to turn it; the card in front
+// opens its project page under /work (src/pages/work).
 import Base from "../layouts/Base.astro";
 import { qrMatrix } from "../lib/qrcodegen.js";
 
@@ -32,24 +33,67 @@ for (let y = 0; y < qr.size; y++) {
 }
 const QR_LABEL = `QR code: ${QR_TEXT}, a page with the email ${EMAIL}.`;
 
-// Selected work: adding a project is one entry and a page in src/pages/work. cards: its three
-// colour cards, /media WebP sets (name-480.webp, name-960.webp), first card on top.
+// Selected work: adding a project is one entry and a page in src/pages/work. card: its cover on
+// the wheel, a /media WebP set (name-480.webp, name-960.webp); kind and year are the small facts
+// under it.
 const PROJECTS = [
   {
     title: "VisionPitts",
     description: "A live map that matches Pittsburgh neighborhoods with the housing that fits them.",
+    kind: "LIVE TOOL",
     year: "2026",
     href: "/work/visionpitts",
-    cards: [1, 2, 3].map((i) => `/media/work/visionpitts/card-${i}`),
+    card: "/media/work/visionpitts/card-1",
   },
   {
     title: "Market Intelligence",
     description: "One research platform for a multifamily investment team: markets, counties, rent rolls and T-12s.",
+    kind: "INTERNAL PLATFORM",
     year: "2026",
     href: "/work/market-intelligence",
-    cards: [1, 2, 3].map((i) => `/media/work/market-intelligence/card-${i}`),
+    card: "/media/work/market-intelligence/card-1",
+  },
+  {
+    title: "Backyard Homes PA",
+    description: "Can I build a backyard home on my lot? Answers for 1.4 million Pennsylvania lots, read from aerial photos and zoning law.",
+    kind: "LIVE TOOL",
+    year: "2026",
+    href: "/work/backyard-homes-pa",
+    card: "/media/work/backyard-homes-pa/card-1",
+  },
+  {
+    title: "PA Housing Demand",
+    description: "Where Pennsylvania is growing, and where a backyard home would pay for itself, across 3,445 census tracts.",
+    kind: "RESEARCH",
+    year: "2026",
+    href: "/work/pa-housing-demand",
+    card: "/media/work/pa-housing-demand/card-1",
+  },
+  {
+    title: "Vision REAL",
+    description: "A free, live map of real estate data, with a sourced datasheet for every U.S. place.",
+    kind: "IN DEVELOPMENT",
+    year: "2026",
+    href: "/work/vision-real",
+    card: "/media/work/vision-real/card-1",
+  },
+  {
+    title: "Handle With Care",
+    description: "A 2024 design portfolio: urban design, GIS, product design, film and a photo zine.",
+    kind: "DESIGN PORTFOLIO",
+    year: "2024",
+    href: "/work/handle-with-care",
+    card: "/media/work/portfolio-2024/card-1",
   },
 ];
+// The wheel: the cards sit round a drum, one face each. STEP is the turn between two cards; a card's
+// distance from the axis is RK times its height (the drum's apothem), plus a gap.
+const N = PROJECTS.length;
+const STEP = 360 / N;
+const RK = 1 / (2 * Math.tan(Math.PI / N));
+const off = (i) => (i < N / 2 ? i : i - N); // where each card starts: 0 in front, then below, above
+const pad = (n) => String(n).padStart(2, "0");
+const FIRST = PROJECTS[0];
 // CONTACT opens these. The email copies on a click; the rest open in a new tab.
 const SOCIAL = [
   { label: "LINKEDIN", value: "Ye Zhang", href: "https://www.linkedin.com/in/ye-zhang-738bab258" },
@@ -57,7 +101,7 @@ const SOCIAL = [
 ];
 ---
 
-<Base title="YE'SOLUTION | YE ZHANG" description="AI and data products by Ye Zhang.">
+<Base title="PORTFOLIO | YE ZHANG" description="Selected work by Ye Zhang: urban planning, real estate and AI.">
   <script is:inline define:vars={{ G }}>
     // Before first paint: the page opens on the full-screen code (qr-city.js takes it from there;
     // without JS the page is simply the plan beside the projects), and the module size of the city's
@@ -74,32 +118,60 @@ const SOCIAL = [
     d.style.setProperty("--m", md / r + "px");
   </script>
   <canvas class="qr-canvas" aria-hidden="true"></canvas>
-  <div class="deck" aria-hidden="true">
-    {PROJECTS.map((p, i) => p.cards.map((c, j) => (
-      <img class="deck-card" data-of={i} data-n={j} src={`${c}-480.webp`} srcset={`${c}-480.webp 480w, ${c}-960.webp 960w`} sizes="140px" alt="" loading="lazy" decoding="async" />
-    )))}
-  </div>
-  <p class="qr-hint" aria-hidden="true">CLICK TO CONTINUE</p>
+  <p class="qr-hint" aria-hidden="true"><span class="qr-click">CLICK</span><span class="qr-tap">TAP</span> TO CONTINUE</p>
   <main class="pro">
     <div class="pro-panel">
       <header class="pro-head">
-        <h1 style="--d: 1.6s">YE'SOLUTION</h1>
+        <p class="pro-kicker" style="--d: 1.5s">YE ZHANG</p>
+        <h1 style="--d: 1.6s">PORTFOLIO</h1>
+        <p class="pro-lede" style="--d: 1.7s">Urban planning, real estate and AI.</p>
       </header>
       <section class="work" aria-labelledby="work-h" style="--d: 1.85s">
-        <h2 id="work-h" class="work-h">SELECTED WORK</h2>
-        <div class="work-list">
-          {PROJECTS.map((p, i) => (
-            <a class="work-row" href={p.href} data-deck={i}>
-              <span class="work-text">
-                <span class="work-title">
-                  <span class="u">{p.title}</span>
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" /></svg>
-                </span>
-                <span class="work-desc">{p.description}</span>
-              </span>
-              <span class="work-year">{p.year}</span>
-            </a>
-          ))}
+        <div class="work-bar">
+          <h2 id="work-h" class="work-h">SELECTED WORK</h2>
+          <p class="work-hint" aria-hidden="true"><span class="qr-click">SCROLL</span><span class="qr-tap">SWIPE</span> TO TURN</p>
+        </div>
+        <div class="work-main">
+          <div class="wheel" data-wheel tabindex="0" style={`--step: ${STEP}deg; --rk: ${RK}`} aria-label="Project wheel: arrow keys turn it, Enter opens the project in front" aria-describedby="cap">
+            {PROJECTS.map((p, i) => (
+              <a
+                class:list={["wheel-card", { front: i === 0 }]}
+                href={p.href}
+                style={`--i: ${off(i)}`}
+                tabindex="-1"
+                aria-hidden="true"
+                draggable="false"
+                data-title={p.title}
+                data-desc={p.description}
+                data-kind={p.kind}
+                data-year={p.year}
+              >
+                <img src={`${p.card}-480.webp`} srcset={`${p.card}-480.webp 480w, ${p.card}-960.webp 960w`} sizes="(max-width: 979px) 340px, 300px" alt="" draggable="false" loading={Math.abs(off(i)) > 1 ? "lazy" : "eager"} decoding="async" />
+              </a>
+            ))}
+          </div>
+          <ol class="work-index" aria-label="Projects">
+            {PROJECTS.map((p, i) => (
+              <li>
+                <a href={p.href} aria-current={i === 0 ? "true" : undefined}>
+                  <span class="wi-n">{pad(i + 1)}</span>
+                  <span class="wi-t">{p.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="cap" id="cap" aria-live="polite">
+          <p class="cap-meta">
+            <span class="cap-n">{pad(1)} / {pad(N)}</span>
+            <span class="cap-rule" aria-hidden="true"></span>
+            <span><span class="cap-kind">{FIRST.kind}</span> · <span class="cap-year">{FIRST.year}</span></span>
+          </p>
+          <a class="cap-title" href={FIRST.href}>
+            <span class="u">{FIRST.title}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" /></svg>
+          </a>
+          <p class="cap-desc">{FIRST.description}</p>
         </div>
       </section>
       <nav class="pro-links" aria-label="Contact" style="--d: 2s">
@@ -148,90 +220,187 @@ const SOCIAL = [
   const root = document.documentElement;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- Selected work: pointing at a project deals its three colour cards out of the row; they
-  // stay beside the pointer, easing after it, while it is in the row.
-  // Leaving puts them back into the row. Wide windows with a mouse only.
-  const deck = document.querySelector<HTMLElement>(".deck");
-  const cards = [...document.querySelectorAll<HTMLElement>(".deck-card")];
-  const wide = matchMedia("(hover: hover) and (min-width: 980px)");
-  // where each card ends up around the middle of the fan: x, y (px), turn (deg)
-  const FAN = [
-    [4, -4, -2],
-    [-66, 12, -10],
-    [72, 16, 8],
-  ];
-  const W = 140, H = 88;
-  // the middle of the fan sits just above the pointer, clear of the row it is reading
-  const OFF = [0, -86];
-  let shown: string | null = null;
-  let at = [0, 0], to = [0, 0], raf = 0;
-  const place = (el: HTMLElement, x: number, y: number, r: number, s: number) =>
-    (el.style.transform = `translate3d(${(x - W / 2).toFixed(1)}px, ${(y - H / 2).toFixed(1)}px, 0) rotate(${r}deg) scale(${s})`);
-  const aim = (x: number, y: number) => {
-    to = [Math.max(W * 1.3, x + OFF[0]), Math.min(Math.max(y + OFF[1], H), innerHeight - H)];
-  };
-  const follow = () => {
-    const k = still ? 1 : 0.45; // (close behind the pointer)
-    at = [at[0] + (to[0] - at[0]) * k, at[1] + (to[1] - at[1]) * k];
-    deck!.style.transform = `translate3d(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px, 0)`;
-    raf = shown !== null || Math.abs(to[0] - at[0]) + Math.abs(to[1] - at[1]) > 0.5 ? requestAnimationFrame(follow) : 0;
-  };
-  // the point of the row the cards leave from and return to (its left edge, half way down), from the fan's middle
-  const mouthOf = (row: HTMLElement) => {
-    const r = row.getBoundingClientRect();
-    return [r.left - at[0], r.top + r.height / 2 - at[1]];
-  };
-  function deal(row: HTMLElement, x: number, y: number) {
-    const of = row.dataset.deck!;
-    if (shown === of) return;
-    if (shown !== null) gather(shown);
-    aim(x, y);
-    if (shown === null) at = [...to]; // (appears by the pointer, then follows it)
-    shown = of;
-    if (!raf) raf = requestAnimationFrame(follow);
-    deck!.style.transform = `translate3d(${at[0]}px, ${at[1]}px, 0)`;
-    const [mx, my] = mouthOf(row);
-    cards
-      .filter((c) => c.dataset.of === of)
-      .forEach((c) => {
-        const n = Number(c.dataset.n), [fx, fy, fr] = FAN[n];
-        c.style.transition = "none";
-        c.style.zIndex = String(3 - n);
-        place(c, mx, my, 0, 0.2);
-        c.getBoundingClientRect(); // (start from the row)
-        c.style.transition = "";
-        c.style.transitionDelay = still ? "0s" : `${n * 55}ms`;
-        c.classList.add("on");
-        place(c, fx, fy, fr, 1);
+  // ---- Selected work: the wheel ----------------------------------------------------------------
+  // The project cards sit round a drum. Scrolling turns it (anywhere on the page while the page
+  // fits the screen, or over the wheel), and so do a drag, a swipe, the arrow keys and the index
+  // beside it. The card in front is the one named under the wheel; click it to open it, or click a
+  // card behind to bring it round. It always comes to rest on a card.
+  const wheel = document.querySelector<HTMLElement>("[data-wheel]");
+  if (wheel) {
+    const cards = [...wheel.querySelectorAll<HTMLAnchorElement>(".wheel-card")];
+    const items = [...document.querySelectorAll<HTMLAnchorElement>(".work-index a")];
+    const cap = document.getElementById("cap")!;
+    const capN = cap.querySelector(".cap-n")!, capKind = cap.querySelector(".cap-kind")!, capYear = cap.querySelector(".cap-year")!;
+    const capTitle = cap.querySelector<HTMLAnchorElement>(".cap-title")!, capName = capTitle.querySelector(".u")!, capDesc = cap.querySelector(".cap-desc")!;
+    const N = cards.length, STEP = 360 / N, RAD = Math.PI / 180;
+    const mod = (v: number) => ((v % N) + N) % N;
+    const near = (v: number) => mod(v + N / 2) - N / 2; // the shorter way round, in [-N/2, N/2)
+    const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const full = () => root.classList.contains("qr-full");
+
+    let pos = 0, target = 0, vel = 0, raf = 0, last = 0, active = 0, R = 0, H = 0;
+    // Back from a project page: the wheel comes back to it.
+    const saved = Number(sessionStorage.getItem("pf-at"));
+    if (!full() && Number.isInteger(saved) && saved > 0 && saved < N) pos = target = saved;
+    const remember = (i: number) => sessionStorage.setItem("pf-at", String(i));
+
+    const measure = () => {
+      H = cards[0].offsetHeight;
+      R = H / 2 / Math.tan(Math.PI / N) + 18; // the drum's apothem and a gap (the CSS --rk)
+    };
+    function render() {
+      cards.forEach((c, i) => {
+        const d = near(i - pos), a = -d * STEP, k = Math.cos(a * RAD);
+        c.style.transform = `translateZ(${-R}px) rotateX(${a.toFixed(3)}deg) translateZ(${R}px)`;
+        // full in front, faint beside it, gone round the back
+        const o = k <= 0.05 ? 0 : k < 0.5 ? (0.3 * (k - 0.05)) / 0.45 : 0.3 + (0.7 * (k - 0.5)) / 0.5;
+        c.style.opacity = o.toFixed(3);
+        c.style.zIndex = String(100 + Math.round(k * 100));
+        c.style.pointerEvents = k > 0.3 ? "" : "none";
+        c.classList.toggle("front", Math.abs(d) < 0.5);
       });
-  }
-  function gather(of: string) {
-    const row = document.querySelector<HTMLElement>(`.work-row[data-deck="${of}"]`)!;
-    const [mx, my] = mouthOf(row);
-    if (shown === of) shown = null;
-    to = [...at]; // (the fan holds still while they go home)
-    cards
-      .filter((c) => c.dataset.of === of)
-      .forEach((c) => {
-        const n = Number(c.dataset.n);
-        c.style.transitionDelay = still ? "0s" : `${(2 - n) * 30}ms`;
-        c.classList.remove("on");
-        place(c, mx, my, 0, 0.2);
-      });
-  }
-  if (deck) {
-    document.querySelectorAll<HTMLElement>(".work-row[data-deck]").forEach((row) => {
-      row.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && wide.matches && deal(row, e.clientX, e.clientY));
-      row.addEventListener("pointermove", (e) => shown === row.dataset.deck && aim(e.clientX, e.clientY));
-      row.addEventListener("pointerleave", () => shown === row.dataset.deck && gather(shown));
-      row.addEventListener("focus", () => {
-        if (!wide.matches || !row.matches(":focus-visible")) return;
-        const r = row.getBoundingClientRect();
-        deal(row, r.left + 80, r.top + r.height / 2);
-      });
-      row.addEventListener("blur", () => shown === row.dataset.deck && gather(shown));
+      const now = mod(Math.round(pos));
+      if (now !== active) show(now);
+    }
+    function show(i: number) {
+      active = i;
+      const d = cards[i].dataset;
+      capN.textContent = `${pad(i + 1)} / ${pad(N)}`;
+      capKind.textContent = d.kind!;
+      capYear.textContent = d.year!;
+      capName.textContent = d.title!;
+      capDesc.textContent = d.desc!;
+      capTitle.href = cards[i].href;
+      items.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+      if (!still) cap.animate([{ opacity: 0.15, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+    // A spring between where the wheel is and where it is heading (stiffness 170, damping 26).
+    function tick(now: number) {
+      raf = 0;
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+      last = now;
+      for (let left = dt; left > 1e-5; left -= 1 / 240) {
+        const h = Math.min(left, 1 / 240);
+        vel += (170 * (target - pos) - 26 * vel) * h;
+        pos += vel * h;
+      }
+      const done = !drag && Math.abs(target - pos) < 5e-4 && Math.abs(vel) < 1e-3;
+      if (done) (pos = target), (vel = 0);
+      render();
+      if (done) last = 0;
+      else raf = requestAnimationFrame(tick);
+    }
+    const play = () => {
+      if (still) {
+        pos = target;
+        vel = 0;
+        return render();
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const by = (n: number) => {
+      target = Math.round(target) + n;
+      play();
+    };
+    const go = (i: number) => {
+      const at = Math.round(target);
+      target = at + near(i - at);
+      play();
+    };
+
+    // Scrolling: a notch of a mouse wheel is one card; a trackpad turns it smoothly and it comes to
+    // rest on the nearest card, leaning the way it was going.
+    let rest = 0, lean = 0;
+    addEventListener(
+      "wheel",
+      (e) => {
+        if (full() || e.ctrlKey) return; // (ctrl: a pinch to zoom)
+        const over = !!(e.target as Element).closest?.("[data-wheel]");
+        const fits = document.documentElement.scrollHeight <= innerHeight + 1;
+        if (!over && (!fits || matchMedia("(max-width: 979px)").matches)) return;
+        const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (!raw) return;
+        e.preventDefault();
+        const px = raw * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+        target += clamp(px / 140, -1, 1);
+        lean = Math.sign(px);
+        clearTimeout(rest);
+        rest = window.setTimeout(() => ((target = Math.round(target + 0.2 * lean)), play()), 140);
+        play();
+      },
+      { passive: false },
+    );
+
+    // Dragging (a mouse) or swiping (a finger): the cards follow it, and a flick carries on.
+    let drag: { id: number; y: number; from: number; moved: boolean; ly: number; lt: number; v: number } | null = null;
+    let dragged = false;
+    wheel.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      dragged = false;
+      clearTimeout(rest);
+      drag = { id: e.pointerId, y: e.clientY, from: target, moved: false, ly: e.clientY, lt: e.timeStamp, v: 0 };
     });
-    addEventListener("scroll", () => shown !== null && gather(shown), { passive: true });
+    wheel.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dy = e.clientY - drag.y;
+      if (!drag.moved) {
+        if (Math.abs(dy) < 6) return;
+        drag.moved = true;
+        wheel.setPointerCapture(e.pointerId);
+        wheel.classList.add("dragging");
+      }
+      const dt = e.timeStamp - drag.lt;
+      if (dt > 0) drag.v = 0.8 * ((e.clientY - drag.ly) / dt) + 0.2 * drag.v; // px per ms
+      [drag.ly, drag.lt] = [e.clientY, e.timeStamp];
+      target = drag.from - dy / (H * 0.6);
+      play();
+    });
+    const release = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { moved, v } = drag;
+      drag = null;
+      wheel.classList.remove("dragging");
+      if (!moved) return;
+      dragged = true; // (the click that ends a drag opens nothing)
+      target = Math.round(target - clamp((v * 160) / (H * 0.6), -2, 2));
+      play();
+    };
+    wheel.addEventListener("pointerup", release);
+    wheel.addEventListener("pointercancel", release);
+    wheel.addEventListener("click", (e) => dragged && (e.preventDefault(), e.stopPropagation(), (dragged = false)), true);
+
+    // A click on the card in front opens it; on any other card, brings it round.
+    cards.forEach((c, i) =>
+      c.addEventListener("click", (e) => {
+        if (i !== active || Math.abs(target - pos) > 0.05) return e.preventDefault(), go(i);
+        remember(i);
+      }),
+    );
+    capTitle.addEventListener("click", () => remember(active));
+    // The index: a click brings its project round (and opens it once it is in front); a keyboard
+    // brings it round as it arrives.
+    items.forEach((a, i) => {
+      a.addEventListener("click", (e) => (i !== active ? (e.preventDefault(), go(i)) : remember(i)));
+      a.addEventListener("focus", () => a.matches(":focus-visible") && go(i));
+    });
+    // Keys: on the wheel, and on the page when nothing else has the focus.
+    const KEYS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
+    wheel.addEventListener("keydown", (e) => {
+      if (KEYS[e.key]) e.preventDefault(), by(KEYS[e.key]);
+      else if (e.key === "Enter") remember(active), (location.href = cards[active].href);
+    });
+    addEventListener("keydown", (e) => {
+      const n = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (!n || full() || document.activeElement !== document.body || e.metaKey || e.altKey || e.ctrlKey) return;
+      e.preventDefault();
+      by(n);
+    });
+
+    new ResizeObserver(() => (measure(), render())).observe(wheel);
+    measure();
+    if (pos) show(mod(pos));
+    render();
   }
 
   // ---- CONTACT: opens the list; the email copies on a click ------------------------------------
@@ -292,6 +461,7 @@ const SOCIAL = [
   }
   .pro a,
   .pro button,
+  .wheel,
   .qr-slot {
     pointer-events: auto;
   }
@@ -320,6 +490,14 @@ const SOCIAL = [
     top: 0;
     z-index: 0;
     pointer-events: none;
+  }
+  /* (a finger taps; Base.astro marks touch screens) */
+  .qr-tap,
+  :global(html.touch) .qr-click {
+    display: none;
+  }
+  :global(html.touch) .qr-tap {
+    display: inline;
   }
   /* The full-screen code: nothing else on the page, and a click anywhere opens it. */
   :global(html.qr-full) {
@@ -381,65 +559,210 @@ const SOCIAL = [
     letter-spacing: 0.04em;
   }
 
-  /* ---- Selected work ---- */
-  .work {
-    margin-top: 64px;
-  }
+  /* ---- Selected work: the bar, the wheel and its index, the caption ---- */
+  .pro-kicker,
   .work-h,
+  .work-hint,
   .contact-k {
     font-size: 12px;
     font-weight: normal;
     letter-spacing: 0.3em;
     color: #767676;
   }
-  .work-h {
-    margin: 0 0 22px;
+  .pro-kicker {
+    margin-bottom: 14px !important;
   }
-  .work-list {
+  .pro-lede {
+    margin-top: 16px !important;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: #555;
+  }
+  .work {
+    margin-top: 44px;
+  }
+  .work-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
     border-bottom: 1px solid #e5e5e5;
   }
-  .work-row {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 24px 0;
-    border-top: 1px solid #e5e5e5;
+  .work-h {
+    margin: 0;
   }
-  /* the soft highlight behind a row under the pointer */
-  .work-row::before {
+  .work-hint {
+    font-size: 10px;
+    color: #9a9a9a;
+  }
+  .work-main {
+    display: grid;
+    grid-template-columns: var(--cw) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 40px;
+    margin-top: 8px;
+    --cw: 300px;
+  }
+
+  /* The drum. Each card is turned round the drum's axis on its own (no preserve-3d), so the script
+     sets its depth order; without JS the first card faces front with its neighbours above and below. */
+  .wheel {
+    --ch: calc(var(--cw) * 0.625);
+    --r: calc(var(--ch) * var(--rk, 0.866) + 18px);
+    position: relative;
+    width: var(--cw);
+    height: calc(var(--ch) * 1.78);
+    perspective: 900px;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%);
+  }
+  .wheel.dragging,
+  .wheel.dragging .wheel-card {
+    cursor: grabbing;
+  }
+  .wheel-card {
+    position: absolute;
+    left: 0;
+    top: calc(50% - var(--ch) / 2);
+    width: var(--cw);
+    height: var(--ch);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f1f1f1;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07);
+    backface-visibility: hidden;
+    transform: translateZ(calc(var(--r) * -1)) rotateX(calc(var(--i) * var(--step) * -1)) translateZ(var(--r));
+    opacity: 0.3;
+    cursor: pointer;
+    -webkit-user-drag: none;
+  }
+  .wheel-card.front {
+    opacity: 1;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 22px 40px -24px rgba(0, 0, 0, 0.45);
+  }
+  .wheel-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .wheel:focus-visible .wheel-card.front {
+    outline: 1px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* The index beside it: the project in front is in black, with a short line drawn before it. */
+  .work-index {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pro .work-index a {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: baseline;
+    padding: 7px 0;
+    color: #a3a3a3;
+    transition: color 0.35s ease;
+  }
+  .work-index .wi-n {
+    font: 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .work-index .wi-t {
+    position: relative;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: transform 0.45s var(--ease);
+  }
+  .work-index .wi-t::before {
     content: "";
     position: absolute;
-    inset: 0 -16px;
-    border-radius: 10px;
-    background: #f4f4f4;
-    opacity: 0;
-    transform: scale(0.97);
-    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    left: -18px;
+    top: 50%;
+    width: 12px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease);
   }
-  a.work-row:hover::before,
-  a.work-row:focus-visible::before {
-    opacity: 1;
+  .pro .work-index a[aria-current] {
+    color: #000;
+  }
+  .work-index a[aria-current] .wi-t {
+    transform: translateX(18px);
+    overflow: visible;
+  }
+  .work-index a[aria-current] .wi-t::before {
     transform: none;
   }
-  a.work-row:focus-visible {
+  .pro .work-index a:focus-visible {
     outline: none;
+    color: #000;
+    text-decoration: underline 1px;
+    text-underline-offset: 4px;
   }
-  .work-text,
-  .work-year {
-    position: relative;
+
+  /* The caption: the project in front, named. */
+  .cap {
+    margin-top: 10px;
   }
-  .work-text {
-    flex: 1;
-    min-width: 0;
+  .cap-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font: 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: #8a8a8a;
   }
-  .work-title {
+  .cap-rule {
+    flex: 0 0 28px;
+    height: 1px;
+    background: #d4d4d4;
+  }
+  .pro .cap-title {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 22px;
+    margin-top: 14px;
+    font-size: 26px;
     letter-spacing: 0.01em;
+  }
+  .cap-title svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    transition: transform 0.35s var(--ease);
+  }
+  .cap-title:hover svg,
+  .cap-title:focus-visible svg {
+    transform: translateX(4px);
+  }
+  .cap-title:focus-visible {
+    outline: none;
+  }
+  .cap-desc {
+    max-width: 460px;
+    min-height: calc(14px * 1.55 * 2);
+    margin-top: 8px !important;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #6b6b6b;
   }
   /* the underline draws across */
   .u {
@@ -447,79 +770,11 @@ const SOCIAL = [
     padding-bottom: 1px;
     transition: background-size 0.35s var(--ease);
   }
-  a.work-row:hover .u,
-  a.work-row:focus-visible .u,
+  .cap-title:hover .u,
+  .cap-title:focus-visible .u,
   .contact-row:hover .u,
   .contact-row:focus-visible .u {
     background-size: 100% 1px;
-  }
-  /* and the arrow slides in */
-  .work-title svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.4;
-    opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.3s ease-out, transform 0.35s var(--ease);
-  }
-  a.work-row:hover .work-title svg,
-  a.work-row:focus-visible .work-title svg {
-    opacity: 1;
-    transform: none;
-  }
-  .work-desc {
-    display: block;
-    max-width: 420px;
-    margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.55;
-    color: #767676;
-    transition: color 0.3s ease-out;
-  }
-  a.work-row:hover .work-desc,
-  a.work-row:focus-visible .work-desc {
-    color: #3a3a3a;
-  }
-  .work-year {
-    padding-top: 7px;
-    font: 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
-    font-variant-numeric: tabular-nums;
-    color: #9a9a9a;
-    transition: color 0.3s ease-out;
-  }
-  a.work-row:hover .work-year {
-    color: #555;
-  }
-
-  /* ---- The cards a project deals out (positions come from the script) ---- */
-  .deck {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 0;
-    height: 0;
-    z-index: 4;
-    pointer-events: none;
-  }
-  .deck-card {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 140px;
-    height: 88px;
-    object-fit: cover;
-    border-radius: 7px;
-    background: #eee;
-    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(0, 0, 0, 0.06);
-    opacity: 0;
-    transform: scale(0.2);
-    transition: transform 0.42s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.3s ease 0.1s;
-  }
-  .deck-card.on {
-    opacity: 1;
-    transition: transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1), opacity 0.2s ease;
   }
 
   /* ---- Contact and BACK ---- */
@@ -708,10 +963,27 @@ const SOCIAL = [
       margin-top: 36px;
     }
     .work {
-      margin-top: 44px;
+      margin-top: 36px;
+    }
+    .work-main {
+      --cw: min(340px, calc(100vw - 40px));
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+    /* (the index stays for screen readers and keys; a finger swipes the wheel) */
+    .work-index {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .cap-desc {
+      min-height: calc(14px * 1.55 * 3);
     }
     .pro-links {
-      margin-top: 44px;
+      margin-top: 36px;
     }
     .pro .contact-row {
       grid-template-columns: 96px minmax(0, 1fr) auto;

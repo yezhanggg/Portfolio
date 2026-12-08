@@ -1,0 +1,151 @@
+---
+// Handle With Care, Ye's 2024 design portfolio (PORTFOLIO on /professional). Words from the PDF;
+// its pages build themselves on their slides, taken apart from the InDesign original (Harvard GSD.indd):
+// each page's paper and words, and every picture in its own frame (src/data/portfolio-pages.json,
+// public/media/work/portfolio-2024/pages). The web copy of the PDF is public/media/work/portfolio-2024.
+import WorkPage from "../../components/WorkPage.astro";
+import manifest from "../../data/portfolio-pages.json";
+
+const M = "/media/work/portfolio-2024";
+const big = (name, alt) => ({ src: `${M}/${name}`, w: ["1200", "2000"], alt });
+
+const p = {
+  index: "06 / 06",
+  title: "Handle With Care",
+  year: "2024",
+  accent: "#3d5afe",
+  frame: "paper",
+  hero: { page: 1, alt: "The portfolio cover: “Portfolio” in black over a blue photograph, “Presented by Ye Zhang · Handle With Care”." },
+  pages: { dir: `${M}/pages`, total: 32, manifest },
+  tagline: ["Urban design, GIS,", "product, film and print."],
+  summary: "Handle With Care: Ye Zhang's 2024 design portfolio. Six projects, from an urban design plan in Beijing and a heat study of Los Angeles to clothing, film and a photo zine.",
+  meta: [
+    ["ROLES", "Urban design and real estate consulting intern; designer; GIS analyst; creative director"],
+    ["WORK", "Six projects, 2023–2024"],
+    ["PLACES", "Beijing, Singapore, Los Angeles, Iceland"],
+    ["FORMAT", "A 32-page portfolio (PDF)"],
+  ],
+  links: [{ label: "OPEN THE PDF", href: `${M}/ye-zhang-portfolio-2024.pdf` }],
+  cards: [
+    { src: `${M}/hero`, w: ["1600", "2400"], alt: "Handle With Care: the portfolio's cover, “Portfolio” in black over a blue photograph." },
+    big("gsd", ""),
+    big("g2", ""),
+  ],
+  questionLabel: "OVERVIEW",
+  featuresLabel: "PROJECTS",
+  question:
+    "Six projects, one habit: look closely at a place, then make something from it. A plan for an aviation city near Beijing, a green ring in Singapore, a heat map of Los Angeles, two clothing campaigns with their films, and a photo zine.",
+  answer:
+    "Every map and analysis in it is Ye's own work, except one rendering on the cover of the Cushman & Wakefield project.",
+  features: [
+    {
+      group: "Cushman & Wakefield, Beijing",
+      page: 5,
+      title: "Cushman & Wakefield, Beijing",
+      text: "Summer internship, 2024, team project. The Beijing strategic consulting team planned an aviation industry city in Northern China: an aviation museum, an industrial and research park and new housing, over three lots, joined along the water from the innovation zone to the convention center.",
+      alt: "Site design overview: the three lots and the lifestyle and waterway connections drawn over the site.",
+    },
+    {
+      group: "Cushman & Wakefield, Beijing",
+      page: 7,
+      title: "Lot C, the plan",
+      text: "Single-family homes and low-rise apartments, the lowest densities beside green space; three large parks on the main roads; two commercial corridors crossing at the key public spaces. Ye worked on the whole cycle, from site analysis to this plan.",
+      alt: "Lot C design plan: residential, green space and commercial, each layer drawn apart.",
+    },
+    {
+      group: "Tiong Bahru, Singapore",
+      page: 13,
+      title: "Tiong Bahru, Singapore",
+      text: "Harvard GSD Design Discovery, 2024, individual project. One of Singapore's oldest neighborhoods: dense, hot, its green pockets cut apart by traffic. The answer is an elevated ring, a gently sloped, planted walkway above the roads, open to people of all ages and abilities.",
+      alt: "Design solution: the elevated ring in axonometric and in section, rising over the street.",
+    },
+    {
+      group: "Tiong Bahru, Singapore",
+      page: 15,
+      title: "The elevated ring",
+      text: "Three rings, by schools, a mall and large parks, join the green spaces into one walk above the traffic, with high-canopy trees to temper the heat.",
+      alt: "A collage of the ring: a planted walkway curving through Tiong Bahru's streets and towers.",
+    },
+    {
+      group: "Los Angeles heat island",
+      page: 19,
+      title: "Los Angeles urban heat island",
+      text: "Individual GIS project, 2024. 45% of the people of Los Angeles live with a heat island of 8 °F or more. Historical and late-century temperatures, then environmental and health impact, heat risk, and income against heat.",
+      alt: "Heat assessment: temperature maps of Los Angeles County, now and late this century, and four maps of impact and risk.",
+    },
+    {
+      group: "Los Angeles heat island",
+      page: 20,
+      title: "Where help is missing",
+      text: "Cooling centers, parks, tree canopy and paved ground, mapped together. The resources cluster in wealthier places to the west, south and northeast; Central and South Central Los Angeles have the least.",
+      alt: "Opportunity for enhancement: a heat map of mitigation resources, with cooling centers, parks, tree canopy and impermeable surface.",
+    },
+    {
+      group: "430 Global, Chapter I",
+      page: 21,
+      title: "430 Global, Chapter I",
+      text: "Los Angeles, 2023. Creative director: self-shot, self-directed, self-designed, self-edited. A brand that merges film and fashion; Chapter I, “PainKiller”, uses purity, emptiness and extreme graphics to numb the senses.",
+      alt: "Chapter I: a figure in a silver suit over a table in an industrial space, in black and white.",
+    },
+    {
+      group: "430 Global, Chapter I",
+      page: 23,
+      title: "Hoodies and the case",
+      text: "Six hoodies in 450 GSM fabric, each sold after a confidential ten-question survey, and shipped in a password-locked case with a letter, a pen, an unsigned care contract and a piece of obsidian from the film.",
+      alt: "Hoodie and package design: four black hoodies and the locked case they ship in.",
+    },
+    {
+      group: "430 Global, Chapter II",
+      page: 25,
+      title: "430 Global, Chapter II",
+      text: "Fagurhólsmýri, Iceland, 2024. The story goes on in deep silence: a look book and a four-minute short film, shot over two weeks across Iceland.",
+      alt: "Chapter II: a figure in orange in a field of ash, in false colour.",
+    },
+    {
+      group: "430 Global, Chapter II",
+      page: 28,
+      title: "Searching Silence and the Self",
+      text: "A lone figure in white crosses a northern wilderness, shadowed by a figure in black: his doubts. A film about silence, not as the absence of sound but as room to reflect.",
+      alt: "Short film: eight stills from Iceland in pale blue, and a helmet in the snow.",
+    },
+    {
+      group: "BLUEPRINT",
+      page: 29,
+      title: "BLUEPRINT",
+      text: "A printed photo zine, 2024. “Cities are built upon blueprints; here I use blue to print the cities I see.”",
+      alt: "BLUEPRINT: the zine's cover and title.",
+    },
+    {
+      group: "BLUEPRINT",
+      page: 31,
+      title: "Printed in blue",
+      text: "Ten hardcover copies of 26 pages, 5.8 × 8.3 inches, stitched to open flat.",
+      alt: "BLUEPRINT: city photographs printed in blue.",
+    },
+  ],
+  numbers: [
+    ["6", "projects, from a site plan to a photo zine"],
+    ["4", "places: Beijing, Singapore, Los Angeles, Iceland"],
+    ["2", "short films, shot, directed and edited solo"],
+    ["10", "hardcover copies of BLUEPRINT"],
+  ],
+  principlesLabel: "MEDIUMS",
+  principles: [
+    "Urban design and real estate consulting.",
+    "GIS analysis and mapping.",
+    "Product design, film and print.",
+  ],
+  sourcesLabel: "PROJECTS",
+  sources: [
+    "Cushman & Wakefield 2024 Q3 Northern China Project, team (2024)",
+    "Harvard GSD Design Discovery Virtual, Tiong Bahru, individual (2024)",
+    "Los Angeles County Urban Heat Island GIS Analysis, individual (2024)",
+    "430 Global Chapter I, Los Angeles, individual (2023)",
+    "430 Global Chapter II, Iceland, individual (2024)",
+    "BLUEPRINT, printed photo zine, individual (2024)",
+  ],
+  next: { title: "VisionPitts", href: "/work/visionpitts", card: "/media/work/visionpitts/card-1", description: "A live map that matches Pittsburgh neighborhoods with the housing that fits them." },
+};
+---
+
+<WorkPage p={p} />

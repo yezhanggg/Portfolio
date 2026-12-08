@@ -1,0 +1,90 @@
+---
+// Backyard Homes PA, Ye's MUSA 6950 final project (PORTFOLIO on /professional). Words from the
+// project's README (~/Documents/YZ-MUSA-FINAL); screenshots of the live site and its README image.
+import WorkPage from "../../components/WorkPage.astro";
+
+const M = "/media/work/backyard-homes-pa";
+const big = (name, alt, w = ["1200", "2000"]) => ({ src: `${M}/${name}`, w, alt });
+
+const p = {
+  index: "03 / 06",
+  title: "Backyard Homes PA",
+  year: "2026",
+  accent: "#6d4aff",
+  site: "pa-adu.vercel.app",
+  hero: { video: { src: `${M}/orbit.mp4`, poster: `${M}/orbit-poster.jpg`, alt: "Backyard Homes PA in 3D: the camera circles a lot, its house and the room for a backyard home." } },
+  tagline: ["Room for a backyard home,", "read from the sky and the law."],
+  summary: "Backyard Homes PA: can I build a backyard home on my lot? A tool that answers for 1.4 million lots in Pennsylvania.",
+  meta: [
+    ["ROLE", "Solo: research, models, data and build"],
+    ["MADE FOR", "MUSA 6950, AI for Urban Sustainability, University of Pennsylvania, Fall 2026"],
+    ["FOR", "Homeowners, planners and towns in Pennsylvania"],
+    ["BUILT WITH", "PyTorch (U-Net), Python, React, MapLibre GL, Claude"],
+  ],
+  links: [
+    { label: "OPEN THE TOOL", href: "https://pa-adu.vercel.app" },
+    { label: "SLIDES", href: "https://pa-adu.vercel.app/#/slides" },
+    { label: "METHOD AND NOTEBOOKS", href: "https://pa-adu.vercel.app/#/method" },
+    { label: "CODE", href: "https://github.com/yezhanggg/YZ-MUSA-FINAL" },
+  ],
+  cards: [
+    { src: `${M}/hero`, w: ["1600", "2400"], alt: "Backyard Homes PA: a Pittsburgh lot from the air, the lot line in white, the house in yellow and the room for a backyard home in violet." },
+    big("lot", "", ["1200", "1600"]),
+    big("tool", ""),
+  ],
+  question:
+    "Pennsylvania may soon let every home lot add a small backyard home, an accessory dwelling unit (ADU). But an owner can't easily tell if their own lot qualifies. The rules change from town to town, and the yard may not have the room.",
+  answer:
+    "Pick a lot on the map and the tool answers four questions: is it allowed, does it fit, does it pay, and what changes under HB 2186, a bill that is not law yet.",
+  features: [
+    {
+      title: "Is it allowed?",
+      text: "Which kinds of ADU the zoning allows and the approval each one needs, with the code section. 225 zoning codes (Philadelphia, Pittsburgh and 223 towns) are turned into rule files, with the section and link behind every number.",
+      image: big("lot", "A Pittsburgh lot open in the tool: the map on the left, the verdict “Yes, with approval” and the rule checks on the right.", ["1200", "1600"]),
+    },
+    {
+      title: "Does it fit?",
+      text: "Setbacks come off the lot and buildings come out. The largest rectangle left is the room for the unit: the biggest backyard home the yard can take, and where it goes.",
+      image: big("slides", "The talk's title slide: 305 Alice St, Pittsburgh, with the lot line in white, the house in yellow and the room for the unit in violet."),
+    },
+    {
+      title: "Does it pay?",
+      text: "Build cost, rent and the added property tax for each lot. Costs come from one assumptions file; rents from HUD Small Area Fair Market Rents.",
+    },
+    {
+      title: "Read from the sky",
+      text: "A U-Net labels each pixel of 2022 NAIP aerial imagery as building, tree or open ground. On counties it never saw in training it scores 0.71 mIoU, against 0.36 for a Random Forest baseline. Six notebooks show every step.",
+      image: big("method", "The method page: “Room on the lot”, six notebooks run in order, each built on a course lab."),
+    },
+    {
+      title: "The state map and ParcelIQ",
+      video: { src: `${M}/tool.mp4`, poster: `${M}/tool-poster.jpg`, alt: "The tool: the testable lots come on across Pennsylvania and the map tilts into 3D." },
+      text: "Away from the lots, the map shows the ADU rule by county, town, tract and ZIP code. ParcelIQ, the chat in the search box, answers in plain words from the tool's own data and cites its sources.",
+      image: big("tool", "The tool: Pennsylvania's counties coloured by the ADU rule for most of their people, with the ParcelIQ search box."),
+    },
+  ],
+  numbers: [
+    ["1,405,132", "lots with an answer, in 17 places and 146 towns"],
+    ["225", "zoning codes read into rule files, every number with its section"],
+    ["0.71", "U-Net mIoU on counties it never saw (Random Forest baseline: 0.36)"],
+    ["13.7% → 54.3%", "of lots where a detached unit is legal and fits: today, and under HB 2186"],
+  ],
+  principles: [
+    "Every rule carries its code section and a link.",
+    "ParcelIQ answers only from the tool's own data, and cites it.",
+    "Not legal advice, not a zoning determination; parcel lines are not a survey.",
+  ],
+  sources: [
+    "NAIP 2022 aerial imagery (via Microsoft Planetary Computer)",
+    "Zoning codes of Philadelphia, Pittsburgh and 223 Pennsylvania towns",
+    "City and county parcel, building and zoning layers (OpenDataPhilly, WPRDC, PASDA and county GIS)",
+    "Philadelphia Land Cover 2018 (University of Vermont with the City of Philadelphia)",
+    "HUD Small Area Fair Market Rents; Freddie Mac mortgage rates",
+    "FEMA National Flood Hazard Layer; USGS 3DEP elevation",
+    "U.S. Census tracts and ZIP Code Tabulation Areas; OpenStreetMap",
+  ],
+  next: { title: "PA Housing Demand", href: "/work/pa-housing-demand", card: "/media/work/pa-housing-demand/card-1", description: "Where Pennsylvania is growing, and where a backyard home would pay for itself, across 3,445 census tracts." },
+};
+---
+
+<WorkPage p={p} />

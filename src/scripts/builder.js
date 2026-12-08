@@ -8,10 +8,15 @@
 //   click back on the tray, puts a held word back. RECIPE throws everything onto the page at
 //   random, ORIGINAL puts it all where Ye designed it, CLEAR takes it all back to the tray. Nothing
 //   is kept: every visit (a reload, the site closed and opened again) starts from the tray.
+//
+// On a phone (html.kit-dock) the page is one screen: the tray is a dock of cards along the bottom,
+// swiped sideways. Drag a card up and let go: the word stays where it was let go. Drag a placed
+// word to move it, or back onto the dock to take it off. A tap on a card drops its word in; a tap
+// on a placed word opens its page. Touch drags work the same way on the desktop layout (iPad).
 const KEY = "yz-build-v1"; // (where earlier versions kept a layout; cleared)
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const coarse = matchMedia("(hover: none)").matches; // touch: nothing to follow, the tap says where
 const root = document.documentElement;
+const coarse = () => root.classList.contains("touch"); // touch: nothing to follow, the finger says where
 const views = [...document.querySelectorAll(".view")].filter((v) => v.querySelector("[data-piece]"));
 if (views.length) start();
 else root.classList.remove("building");
@@ -49,12 +54,13 @@ function start() {
       const [l, t, w, h] = [st.left, st.top, st.width, st.height].map(parseFloat);
       const centre = lbl ? [l + parseFloat(lbl.style.left), t + parseFloat(lbl.style.top)] : [l + w / 2, t + h / 2];
       node.classList.add("piece");
-      return { node, id: node.dataset.piece, centre, at: null, chip: null };
+      return { node, id: node.dataset.piece, centre, orig: [l, t], at: null, chip: null };
     });
     const hint = el("p", "kit-hint"), guides = el("div", "kit-guides");
     hint.innerHTML = '<span class="kit-hint-big">DESIGN IT YOURSELF</span><span class="kit-hint-small">Manually Designed and Cared by Ye</span>';
     view.append(hint, guides);
-    const b = { view, name, pieces, hint, guides, joints: [...view.querySelectorAll("[data-joint]")], original: false };
+    const foot = [...view.querySelectorAll("[data-foot]")];
+    const b = { view, name, pieces, hint, guides, foot, joints: [...view.querySelectorAll("[data-joint]")], original: false };
     boards.set(view, b);
     return b;
   }
@@ -62,8 +68,16 @@ function start() {
 
   // Where RECIPE throws pieces, in canvas px: anywhere in the window beside the tray, above the
   // footer, clear of what never moves. (By hand they go anywhere at all.)
+  const dock = () => B && B.name === "mobile";
+  const footH = () => Math.max(0, ...B.foot.map((n) => n.offsetTop + n.offsetHeight));
   function bounds() {
     const v = B.view, W = v.offsetWidth, z = zoom(), vr = v.getBoundingClientRect();
+    if (dock()) {
+      // the sheet above the footer, 16px in from the sides (clear of the edge swipe back)
+      const others = [...v.children].filter((n) => n.classList.contains("n") && !n.hasAttribute("data-piece") && !n.hasAttribute("data-joint") && !n.hasAttribute("data-foot") && n.offsetWidth < W - 2);
+      const bottom = v.offsetHeight - footH() - 10;
+      return { W, top: 10, bottom, left: 16, right: W - 16, avoid: others.map((n) => toCanvas(n.getBoundingClientRect())) };
+    }
     const fixed = [...v.children].filter((n) => n.classList.contains("n") && !n.hasAttribute("data-piece") && !n.hasAttribute("data-joint") && n.offsetWidth < W - 2);
     const low = fixed.filter((n) => n.offsetTop > v.offsetHeight * 0.6).map((n) => n.offsetTop);
     const top = 16, bottom = (low.length ? Math.min(...low) : v.offsetHeight) - 14;
@@ -79,9 +93,16 @@ function start() {
   const size = (p) => ({ w: p.node.offsetWidth, h: p.node.offsetHeight });
   const home = (p) => {
     const s = size(p);
-    return p.node.classList.contains("img") ? [parseFloat(p.node.style.left), parseFloat(p.node.style.top)] : [p.centre[0] - s.w / 2, p.centre[1] - s.h / 2];
+    const at = p.node.classList.contains("img") ? [...p.orig] : [p.centre[0] - s.w / 2, p.centre[1] - s.h / 2];
+    if (!dock()) return at;
+    // Ye's phone layout, pressed into the sheet this screen has (x as designed)
+    const tops = B.pieces.map((q) => (q.node.classList.contains("img") ? q.orig[1] : q.centre[1] - size(q).h / 2));
+    const bots = B.pieces.map((q, i) => tops[i] + size(q).h);
+    const lo = Math.min(...tops), hi = Math.max(...bots), b = bounds();
+    const k = Math.min(1, (b.bottom - b.top) / (hi - lo));
+    return [at[0], b.top + (at[1] - lo) * k];
   };
-  const overKit = (x) => x <= kit.getBoundingClientRect().right;
+  const overKit = (x, y) => (dock() ? y >= kit.getBoundingClientRect().top - 16 : x <= kit.getBoundingClientRect().right);
 
   // ---- The tray's tiles -------------------------------------------------------------------------------
   function fillKit() {
@@ -99,9 +120,12 @@ function start() {
         chip.append(word);
       }
       chip.append(el("i", "chip-plus", { "aria-hidden": "true" }));
-      chip.setAttribute("aria-label", `${img ? "The figure" : p.id}: pick it up, then click the page to place it`);
+      chip.setAttribute("aria-label", `${img ? "The figure" : p.id}: ${dock() ? "drag it up onto the page, or tap to drop it in" : "pick it up, then click the page to place it"}`);
+      chip.addEventListener("pointerdown", (e) => e.pointerType !== "mouse" && pressDown(p, "kit", e));
       chip.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (lifted) return (lifted = false);
+        if (lastTouch && !held) return dropIn(p);
         if (held && held.p === p) return letGo();
         if (held) letGo();
         pickUp(p, chip.getBoundingClientRect(), e.detail === 0);
@@ -119,7 +143,10 @@ function start() {
     }
     root.classList.toggle("kit-empty", !B.pieces.some((p) => p.at) && !held);
     for (const j of B.joints) j.classList.toggle("kit-off", !B.original);
-    say.textContent = held ? (coarse ? "TAP THE PAGE TO PLACE IT" : "CLICK THE PAGE TO PLACE IT") : left.length ? "" : "ALL ON THE PAGE";
+    const placed = B.pieces.length - left.length;
+    if (dock()) say.textContent = held ? (held.overKit ? "RELEASE TO PUT BACK" : "RELEASE TO SET") : !left.length ? "ALL ON THE PAGE" : placed ? `${left.length} LEFT` : "DRAG UP \u2191";
+    else say.textContent = held ? (held.touch ? "RELEASE TO SET" : coarse() ? "TAP THE PAGE TO PLACE IT" : "CLICK THE PAGE TO PLACE IT") : left.length ? "" : "ALL ON THE PAGE";
+    kit.classList.toggle("drop", !!held && !!held.overKit);
   }
   function save() {
     const pos = {};
@@ -148,7 +175,7 @@ function start() {
     held = { p, ghost, off: [s.w / 2, s.h / 2], x: f.x, y: f.y, sc: Math.min(1, f.h / s.h), vx: 0, tilt: 0 };
     // without a pointer to follow (keyboard, touch), it waits on the page beside the tray
     const b = bounds();
-    if (!ptr || keyboard || coarse) [held.tx, held.ty] = [b.left + 24, clamp(f.y, b.top, b.bottom - s.h)];
+    if (!ptr || keyboard || (coarse() && !fingerDown)) [held.tx, held.ty] = [b.left + 24, clamp(f.y, b.top, b.bottom - s.h)];
     else aim();
     root.classList.add("kit-holding");
     sync();
@@ -158,7 +185,15 @@ function start() {
     if (!held || !ptr) return;
     const z = zoom(), vr = B.view.getBoundingClientRect();
     [held.tx, held.ty] = [(ptr.x - vr.left) / z - held.off[0], (ptr.y - vr.top) / z - held.off[1]];
-    held.overKit = overKit(ptr.x);
+    const was = held.overKit;
+    held.overKit = overKit(ptr.x, ptr.y);
+    if (held.touch && dock() && !held.overKit) {
+      // a finger: kept on the sheet, clear of its edges
+      const b = bounds(), s = size(held.p);
+      held.tx = clamp(held.tx, b.left, b.right - s.w);
+      held.ty = clamp(held.ty, b.top, b.bottom - s.h);
+    }
+    if (was !== held.overKit) sync();
     snapHeld(size(held.p));
   }
   // Snapping: the held piece's edges and middle line up with any placed piece's, and with the page's middle.
@@ -173,7 +208,8 @@ function start() {
     }
     const near = (vals, mine) => {
       let best = null;
-      for (const v of vals) for (const m of mine) if (Math.abs(v - m) < 6 && (!best || Math.abs(v - m) < best.d)) best = { d: Math.abs(v - m), v, shift: v - m };
+      const reach = held.touch ? 8 : 6;
+      for (const v of vals) for (const m of mine) if (Math.abs(v - m) < reach && (!best || Math.abs(v - m) < best.d)) best = { d: Math.abs(v - m), v, shift: v - m };
       return best;
     };
     const gx = held.overKit ? null : near(xs, [x, x + s.w / 2, x + s.w]);
@@ -201,18 +237,20 @@ function start() {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!held) return;
-    const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 20);
+    const k = reduceMotion ? 1 : 1 - Math.exp(-dt * (held.touch ? 28 : 20));
     const tx = held.overKit ? held.tx : held.px ?? held.tx, ty = held.overKit ? held.ty : held.py ?? held.ty;
     const ox = held.x;
     held.x += (tx - held.x) * k;
     held.y += (ty - held.y) * k;
     held.sc += (1.03 - held.sc) * k;
     held.vx = dt ? (held.x - ox) / dt : 0;
-    held.tilt += (clamp(held.vx * 0.012, -7, 7) - held.tilt) * (1 - Math.exp(-dt * 10));
+    const tiltMax = held.touch ? 5 : 7;
+    held.tilt += (clamp(held.vx * 0.012, -tiltMax, tiltMax) - held.tilt) * (1 - Math.exp(-dt * 10));
     const z = zoom(), vr = B.view.getBoundingClientRect(), s = size(held.p);
     const lx = vr.left / z + held.x, ly = vr.top / z + held.y, tilt = reduceMotion ? 0 : held.tilt;
     held.ghost.style.transform = `translate(${lx.toFixed(2)}px,${ly.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg) scale(${held.sc.toFixed(3)})`;
     held.ghost.style.opacity = held.overKit ? "0.45" : "";
+    if (held.touch && held.overKit) held.sc += (0.85 - held.sc) * k;
     heldAnts.style.width = `${s.w + 8}px`;
     heldAnts.style.height = `${s.h + 8}px`;
     heldAnts.style.transform = `translate(${lx - 4}px,${ly - 4}px) rotate(${tilt.toFixed(2)}deg) scale(${held.sc.toFixed(3)})`;
@@ -238,6 +276,40 @@ function start() {
     sync();
     save();
     if (!reduceMotion) p.node.animate([{ scale: "1.04" }, { scale: "0.985", offset: 0.55 }, { scale: "1" }], { duration: 320, easing: "cubic-bezier(.3,.7,.3,1)" });
+    coach(p);
+  }
+  // The first word put on the phone page says what it can do now, once.
+  let coached = false;
+  function coach(p) {
+    if (coached || !dock()) return;
+    coached = true;
+    const c = el("p", "kit-coach");
+    c.textContent = "TAP TO OPEN \u00b7 DRAG TO MOVE";
+    const s = size(p), b = bounds();
+    c.style.left = `${clamp(p.at[0] + s.w / 2, 80, b.W - 80)}px`;
+    c.style.top = `${p.at[1] + s.h + 6}px`;
+    B.view.append(c);
+    setTimeout(() => c.remove(), 2600);
+  }
+  // A tap on a card: its word drops onto a free spot near the middle of the sheet.
+  function dropIn(p) {
+    if (p.at) return;
+    const b = bounds(), s = size(p), taken = [...b.avoid];
+    for (const q of B.pieces) if (q.at) taken.push({ x: q.at[0], y: q.at[1], w: size(q).w, h: size(q).h });
+    const mid = [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
+    let best = null;
+    for (let i = 0; i < 8; i++) {
+      const at = freeSpot(s, taken, b);
+      const d = Math.hypot(at[0] + s.w / 2 - mid[0], at[1] + s.h / 2 - mid[1]);
+      if (!best || d < best.d) best = { at, d };
+    }
+    const from = p.chip.getBoundingClientRect();
+    setAt(p, best.at);
+    B.original = false;
+    sync();
+    fly(p, from, best.at);
+    save();
+    setTimeout(() => coach(p), reduceMotion ? 0 : 700);
   }
   // Escape, or a click back on the tray: it goes back to the tray.
   function letGo() {
@@ -374,7 +446,7 @@ function start() {
   }, { passive: true });
   // While a piece is held, the next press anywhere but the tray sets it down (and clicks nothing else).
   addEventListener("pointerdown", (e) => {
-    if (!held || e.button) return;
+    if (!held || e.button || held.touch) return;
     ptr = { x: e.clientX, y: e.clientY };
     if (kit.contains(e.target)) return;
     e.preventDefault();
@@ -419,6 +491,10 @@ function start() {
     if (B && B.view === v) return;
     if (held) letGo();
     B = board(v);
+    root.classList.toggle("kit-dock", dock());
+    // (in the dock the status sits in its bar, between Recipe and ORIGINAL / CLEAR)
+    if (dock()) kit.querySelector(".kit-foot").insertBefore(say, kit.querySelector(".kit-more"));
+    else list.after(say);
     fillKit();
     const mine = saved[B.name];
     if (mine) {
@@ -430,10 +506,125 @@ function start() {
     B.hint.style.top = `${(b.top + b.bottom) / 2 - 20}px`;
     B.hint.style.left = `${Math.max(0, b.left)}px`;
     sync();
+    fitBoard();
   }
   activate();
   root.classList.remove("building");
-  addEventListener("resize", activate);
+  addEventListener("resize", () => (B && B.view !== visibleView() ? activate() : fitBoard()));
+  visualViewport?.addEventListener("resize", () => fitBoard());
+  document.fonts?.ready.then(() => fitBoard());
+
+  // ---- Phone: the sheet fills the screen above the dock; the footer sits at its foot ---------------
+  function fitBoard() {
+    const v = B.view;
+    if (!dock()) {
+      v.style.removeProperty("--foot-y");
+      return;
+    }
+    if (!v.dataset.h0) v.dataset.h0 = v.style.height;
+    const z = zoom(), top = v.getBoundingClientRect().top, dockTop = kit.getBoundingClientRect().top;
+    const h = Math.max(240, (dockTop - 10 - top) / z);
+    v.style.height = `${h}px`;
+    v.style.setProperty("--foot-y", Math.round(h - footH()));
+    // whatever was placed stays on the sheet
+    const b = bounds();
+    for (const p of B.pieces) if (p.at) setAt(p, [clamp(p.at[0], 0, b.W - size(p).w), clamp(p.at[1], b.top, b.bottom - size(p).h)]);
+    B.hint.style.top = `${(b.top + b.bottom) / 2 - 20}px`;
+  }
+
+  // ---- Touch: press, drag, release ----------------------------------------------------------------
+  // A card: dragged up (10px, mostly upwards) or held still for 350 ms, its word lifts and follows
+  // the finger, floating 18px above it so the finger never hides it; sideways the dock just
+  // scrolls. A placed word: dragged 8px (or held 500 ms) it lifts again; a tap opens it.
+  // Released over the sheet it lands where the dotted frame shows; over the dock it goes back.
+  let press = null, fingerDown = false, lifted = false, lastTouch = false;
+  addEventListener("pointerdown", (e) => (lastTouch = e.pointerType !== "mouse"), { capture: true, passive: true });
+  function pressDown(p, from, e) {
+    if (held || e.button) return;
+    fingerDown = true;
+    press = { p, from, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId };
+    press.timer = setTimeout(() => press && lift(), from === "kit" ? 350 : 500);
+  }
+  for (const v of views) {
+    v.addEventListener("pointerdown", (e) => {
+      const node = e.target.closest("[data-piece]");
+      if (!node || e.pointerType === "mouse" || !B) return;
+      const p = B.pieces.find((q) => q.node === node);
+      if (p && p.at) pressDown(p, "page", e);
+    });
+  }
+  function lift() {
+    const { p, from, x, y } = press;
+    clearTimeout(press.timer);
+    press = null;
+    lifted = true; // (the click that follows the finger's release must do nothing)
+    swallow = from === "page";
+    const rect = (from === "kit" ? p.chip : p.node).getBoundingClientRect();
+    const prev = p.at;
+    if (from === "page") setAt(p, null);
+    ptr = { x, y };
+    pickUp(p, rect, false);
+    const s = size(p);
+    Object.assign(held, { touch: true, from, prev, off: [s.w / 2, s.h + 18] });
+    aim();
+    buzz(10);
+  }
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") return;
+    if (press && e.pointerId === press.id) {
+      press.x = e.clientX;
+      press.y = e.clientY;
+      const dx = e.clientX - press.x0, dy = e.clientY - press.y0;
+      if (Math.hypot(dx, dy) < (press.from === "kit" ? 10 : 8)) return;
+      if (press.from === "kit" && !(dy < 0 && Math.abs(dy) >= 0.8 * Math.abs(dx))) {
+        clearTimeout(press.timer); // a sideways swipe: the dock scrolls
+        press = null;
+        return;
+      }
+      lift();
+    }
+    if (held && held.touch) {
+      ptr = { x: e.clientX, y: e.clientY };
+      aim();
+      loop();
+    }
+  }, { passive: true });
+  const fingerUp = (e, cancelled) => {
+    if (e.pointerType === "mouse") return;
+    fingerDown = false;
+    if (press) {
+      clearTimeout(press.timer);
+      press = null;
+    }
+    setTimeout(() => ((lifted = false), (swallow = false)), 400);
+    if (!held || !held.touch) return;
+    if (cancelled && held.from === "page" && held.prev) {
+      const { p, ghost, prev } = held;
+      ghost.remove();
+      held = null;
+      root.classList.remove("kit-holding");
+      guides(null, null);
+      setAt(p, prev);
+      sync();
+      return;
+    }
+    if (cancelled || held.overKit) {
+      buzz([8, 30, 8]);
+      return letGo();
+    }
+    ptr = { x: e.clientX, y: e.clientY };
+    setDown();
+    buzz(14);
+  };
+  addEventListener("pointerup", (e) => fingerUp(e, false));
+  addEventListener("pointercancel", (e) => fingerUp(e, true));
+  // iOS: once a word is up, the dock must not start scrolling sideways under the finger.
+  kit.addEventListener("touchmove", (e) => (held?.touch || (press && press.from === "kit" && press.y0 - press.y > 6)) && e.preventDefault(), { passive: false });
+  function buzz(pattern) {
+    try {
+      navigator.vibrate?.(pattern);
+    } catch {}
+  }
 }
 
 function el(tag, cls, attrs = {}) {

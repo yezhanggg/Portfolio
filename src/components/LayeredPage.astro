@@ -1,0 +1,100 @@
+---
+// A page of a print portfolio that builds itself on its slide (WorkPage.astro): the paper and its
+// words come in, then a full-page photograph, then every picture wipes into its own frame in reading
+// order, settling from a slight zoom. Taken apart from the InDesign original: `base` is the page with
+// its pictures hidden, each layer is a picture's frame cut from the page as printed (so the page is
+// whole again once all are in). Without JS, or with reduced motion, the page is simply there.
+//   page: { ratio, layers: [{ src, x, y, w, h (percent of the page), bg }] }; dir: where the files are
+const { n, page, dir, total, alt = "", priority = false } = Astro.props;
+const count = page.layers.filter((l) => !l.bg).length;
+const step = Math.min(110, Math.round(900 / Math.max(1, count))); // (a busy page still lands within a second or so)
+let k = 0;
+---
+
+<figure class="lp" style={`--ratio: ${page.ratio}; --step: ${step}ms`}>
+  <div class="lp-page">
+    <img class="lp-base" src={`${dir}/p${n}-base.webp`} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" />
+    {
+      page.layers.map((l) => (
+        <div
+          class:list={["lp-l", { bg: l.bg, across: !l.bg && k % 2 === 1 }]}
+          style={`left: ${l.x}%; top: ${l.y}%; width: ${l.w}%; height: ${l.h}%; --k: ${l.bg ? 0 : k++}`}
+        >
+          <img src={`${dir}/${l.src}`} alt="" loading={priority ? "eager" : "lazy"} decoding="async" />
+        </div>
+      ))
+    }
+  </div>
+  {total && <figcaption class="lp-cap">PAGE {String(n).padStart(2, "0")} / {total}</figcaption>}
+</figure>
+
+<style>
+  .lp {
+    margin: 0;
+    width: 100%;
+  }
+  .lp-page {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 34px 70px -36px rgba(0, 0, 0, 0.38);
+  }
+  .lp-base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .lp-l {
+    position: absolute;
+    overflow: hidden;
+  }
+  .lp-l img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .lp-cap {
+    margin-top: 14px;
+    font: 10px/1 ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: 0.14em;
+    color: #9a9a9a;
+    text-align: right;
+  }
+
+  /* Every reveal is a wipe, never a move: a picture's cut also holds any words printed over it, and
+     these must stay in register with the same words on the paper below. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* before its slide is in view */
+    :global(html.js) .lp-page {
+      opacity: 0;
+      transform: translateY(26px) scale(0.985);
+    }
+    :global(html.js) .lp-l.bg {
+      clip-path: inset(100% 0 0 0);
+    }
+    :global(html.js) .lp-l:not(.bg) {
+      clip-path: inset(0 0 100% 0);
+    }
+    :global(html.js) .lp-l.across {
+      clip-path: inset(0 100% 0 0);
+    }
+    /* in view: the paper, then the photograph behind rises, then each picture opens in its frame */
+    :global(html.js .in) .lp-page {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s ease 0.1s, transform 1.1s cubic-bezier(0.19, 1, 0.22, 1) 0.1s;
+    }
+    :global(html.js .in) .lp-l.bg {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 1.3s cubic-bezier(0.77, 0, 0.18, 1) 0.3s;
+    }
+    :global(html.js .in) .lp-l:not(.bg) {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 1s cubic-bezier(0.77, 0, 0.18, 1) calc(0.5s + var(--k) * var(--step));
+    }
+  }
+</style>

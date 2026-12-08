@@ -7,6 +7,57 @@ import "./cubes.js"; // the 3D boxes
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const zoom = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1;
 const lightboxOpen = () => !!document.querySelector(".pswp--open");
+// Base.astro's verdict, before first paint: touch = the main input is a finger (no hover),
+// phone = touch on a phone-sized screen.
+const root = document.documentElement;
+const isTouch = () => root.classList.contains("touch");
+const isPhone = () => root.classList.contains("phone");
+
+// ---- Touch: a press shows the hover look; hover boxes open on a tap -------------------------------
+// The desktop's hover styles (hover.json) become what a link looks like while a finger is on it
+// (.tapped, site.css). A followed link keeps it until the next page shows; a press that turns into
+// a scroll drops it.
+{
+  const TAP = "a, button, [role=button], [data-vbox], .cube";
+  let held = null, timer = 0;
+  addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    held?.classList.remove("tapped");
+    held = e.target.closest(TAP);
+    held?.classList.add("tapped");
+  }, { passive: true });
+  addEventListener("pointercancel", () => (held?.classList.remove("tapped"), (held = null)));
+  addEventListener("pointerup", () => {
+    const el = held;
+    held = null;
+    clearTimeout(timer);
+    if (el) timer = setTimeout(() => el.matches("a[href]:not([href^='#']):not([target=_blank])") || el.classList.remove("tapped"), 180);
+  });
+  addEventListener("pageshow", () => document.querySelectorAll(".tapped").forEach((el) => el.classList.remove("tapped")));
+}
+// Hover boxes (a picture that shows another under the pointer): on touch the first tap opens one,
+// a second tap follows its link; on a phone the box crossing the middle of the screen opens as
+// you scroll past it, so a column of them develops one by one.
+{
+  const boxes = [...document.querySelectorAll(".hbox")].filter((b) => b.querySelector(".hb-show"));
+  const reveal = (b) => boxes.forEach((x) => x.classList.toggle("open", x === b));
+  if (boxes.length) {
+    for (const b of boxes) {
+      b.addEventListener("click", (e) => {
+        if (!isTouch()) return;
+        if (b.classList.contains("open") && e.target.closest("a[href]")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        reveal(b.classList.contains("open") ? null : b);
+      }, true);
+    }
+    addEventListener("click", (e) => isTouch() && !e.target.closest(".hbox") && reveal(null));
+    if (isPhone() && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && en.target.offsetParent && reveal(en.target)), { rootMargin: "-50% 0px -50% 0px" });
+      boxes.forEach((b) => io.observe(b));
+    }
+  }
+}
 
 // ---- Slideshows ------------------------------------------------------------------------------
 for (const show of document.querySelectorAll("[data-slideshow]")) {
@@ -236,6 +287,14 @@ if (trackers.length) {
       pointer = [e.clientX, e.clientY];
       place(e.clientX, e.clientY);
     }, { passive: true });
+  } else if (!reduceMotion) {
+    // Touch: the finger is the pointer while it is down; let go and they ease back to rest.
+    let down = false;
+    addEventListener("pointerdown", (e) => e.pointerType === "touch" && ((down = true), place(e.clientX, e.clientY)), { passive: true });
+    addEventListener("pointermove", (e) => down && e.pointerType === "touch" && place(e.clientX, e.clientY), { passive: true });
+    const up = () => down && ((down = false), place(innerWidth / 2, innerHeight / 2));
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
   }
 }
 
@@ -258,8 +317,21 @@ for (const el of document.querySelectorAll("[data-rate]")) {
   for (const p of ["left", "top", "width", "height"]) hot.style[p] = el.style[p];
   el.after(hot);
   const rate = (r) => el.getAnimations().forEach((a) => a.updatePlaybackRate(r));
-  hot.addEventListener("pointerenter", () => rate(Number(el.dataset.rate)));
-  hot.addEventListener("pointerleave", () => rate(1));
+  hot.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && rate(Number(el.dataset.rate)));
+  hot.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && rate(1));
+  // Touch: a tap whirls it, and it eases back to its own pace over 1.4 s.
+  let whirl = 0;
+  hot.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || reduceMotion) return;
+    const k = Number(el.dataset.rate), t0 = performance.now();
+    cancelAnimationFrame(whirl);
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / 1400);
+      rate(1 + (k - 1) * (1 - t) ** 2);
+      if (t < 1) whirl = requestAnimationFrame(step);
+    };
+    whirl = requestAnimationFrame(step);
+  });
 }
 
 // ---- Phone menu ---------------------------------------------------------------------------------
@@ -430,9 +502,77 @@ for (const box of reduceMotion ? [] : document.querySelectorAll("[data-disperse]
     if (inside) start();
   };
   addEventListener("pointermove", onMove, { passive: true });
-  addEventListener("pointerdown", (e) => { onMove(e); if (pointer.in) pointer.speed = 1; }, { passive: true });
+  let press = null; // a touch on the grid: a tap (short, still) sends a ripple; a drag parts the tiles
+  addEventListener("pointerdown", (e) => {
+    onMove(e);
+    if (pointer.in) pointer.speed = 1;
+    if (e.pointerType !== "mouse") press = { x: e.clientX, y: e.clientY, t: performance.now() };
+  }, { passive: true });
   document.addEventListener("pointerleave", () => (pointer.in = false));
-  addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") pointer.in = false; });
+  addEventListener("pointerup", (e) => {
+    if (e.pointerType === "mouse") return;
+    pointer.in = false;
+    if (press && performance.now() - press.t < 250 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 10) {
+      const [x, y] = local(e);
+      if (x > -R * 0.4 && y > -R * 0.4 && x < W + R * 0.4 && y < H + R * 0.4) ripple(x, y);
+    }
+    press = null;
+  });
+  addEventListener("pointercancel", () => ((pointer.in = false), (press = null)));
+
+  // Ripples: a ring runs out from a tap and kicks each tile once as it passes, like a stone
+  // dropped into the grid.
+  const waves = [];
+  const diag = Math.hypot(W, H);
+  function ripple(x, y, force = 1) {
+    if (waves.length >= 3) return;
+    waves.push({ x, y, r: 0, force, hit: new Set() });
+    start();
+  }
+  function rippleStep() {
+    for (const w of waves) {
+      w.r += diag / 30; // across the grid in about half a second
+      for (const t of tiles) {
+        if (w.hit.has(t)) continue;
+        const dx = t.cx - w.x, dy = t.cy - w.y, d = Math.hypot(dx, dy) || 1;
+        if (d > w.r) continue;
+        w.hit.add(t);
+        const fall = Math.max(0.35, 1 - d / (1.2 * diag)) * w.force, kick = diag * 0.026 * fall * t.kick;
+        t.vx += (dx / d) * kick;
+        t.vy += (dy / d) * kick;
+        t.va += t.spin * 0.12 * fall;
+        t.vs -= 0.05 * fall;
+      }
+    }
+    for (let i = waves.length - 1; i >= 0; i--) if (waves[i].hit.size === tiles.length) waves.splice(i, 1);
+  }
+  // On touch the visitor cannot find the scatter by moving a mouse, so the grid shows it: each time
+  // the page shows, the tiles start thrown apart and spring together.
+  const intro = () => {
+    if (!isTouch()) return;
+    const go = () => ripple(W / 2, H / 2, 2.2);
+    if (video.readyState >= 2) go();
+    else video.addEventListener("loadeddata", go, { once: true });
+  };
+  queueMicrotask(intro); // (after the rest of this setup has run)
+  addEventListener("pageshow", (e) => e.persisted && intro());
+  // Leaving by WELCOME on touch: the grid is thrown off, up and away, then the next page opens.
+  const enter = box.parentElement.querySelector('a[href="/notice"]');
+  enter?.addEventListener("click", (e) => {
+    if (!isTouch() || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    const r = enter.getBoundingClientRect(), [px, py] = local({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+    for (const t of tiles) {
+      const dx = t.cx - px, dy = t.cy - py, d = Math.hypot(dx, dy) || 1;
+      t.vx += (dx / d) * diag * 0.09;
+      t.vy += (dy / d) * diag * 0.09;
+      t.va += t.spin * 0.3;
+      t.vs -= 0.1;
+    }
+    pointer.in = false;
+    start();
+    setTimeout(() => location.assign(enter.href), 380);
+  });
 
   const start = () => {
     if (raf) return;
@@ -444,6 +584,7 @@ for (const box of reduceMotion ? [] : document.querySelectorAll("[data-disperse]
   function step() {
     raf = 0;
     pointer.speed *= 0.94;
+    if (waves.length) rippleStep();
     let moving = 0;
     for (const t of tiles) {
       let tx = 0, ty = 0, ta = 0, ts = 0;
@@ -470,7 +611,7 @@ for (const box of reduceMotion ? [] : document.querySelectorAll("[data-disperse]
     }
 
     const ready = video.readyState >= 2;
-    const settled = !pointer.in && moving < 0.5;
+    const settled = !pointer.in && !waves.length && moving < 0.5;
     if (settled || !ready) {
       for (const t of tiles) Object.assign(t, { x: 0, y: 0, a: 0, s: 0, vx: 0, vy: 0, va: 0, vs: 0 });
       box.classList.remove("apart");

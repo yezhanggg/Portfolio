@@ -1,0 +1,89 @@
+---
+// Vision REAL, Ye's live map of real estate data, in development (PORTFOLIO on /professional).
+// Words from the project's README and docs (~/Documents/Real-Insights); screenshots of a local
+// build. It has no public address yet, so it links to its code only.
+import WorkPage from "../../components/WorkPage.astro";
+
+const M = "/media/work/vision-real";
+const big = (name, alt) => ({ src: `${M}/${name}`, w: ["1200", "2000"], alt });
+
+const p = {
+  index: "05 / 06",
+  title: "Vision REAL",
+  year: "2026",
+  accent: "#7c3aed",
+  site: "vision real · preview build",
+  hero: { video: { src: `${M}/globe.mp4`, poster: `${M}/globe-poster.jpg`, alt: "Vision REAL: the start page, a line-drawn glass globe turning." } },
+  tagline: ["See the real. Tell the story.", "Drive the change."],
+  summary: "Vision REAL: a free, live map of real estate data, with a sourced datasheet for every U.S. state, county, city, ZIP code and census tract.",
+  meta: [
+    ["ROLE", "Solo: data, design and build"],
+    ["STATUS", "In development"],
+    ["FOR", "Real estate analysts, planners and anyone sizing up a place"],
+    ["BUILT WITH", "React, MapLibre GL, three.js, Supabase, Python, MCP"],
+  ],
+  links: [{ label: "CODE", href: "https://github.com/yezhanggg/Real-Insights" }],
+  note: "In development: the public launch is on its way. The screenshots are from the current build.",
+  cards: [
+    { src: `${M}/hero`, w: ["1600", "2400"], alt: "Vision REAL: a line-drawn purple glass globe under “See the real. Tell the story. Drive the change.”" },
+    big("map", ""),
+    big("places", ""),
+  ],
+  question:
+    "Real estate data is public but scattered: Census tables, permits, jobs, GDP, flood maps, parcel records. Each comes with its own year, its own margin of error and its own caveats, and few people read them side by side.",
+  answer:
+    "Vision REAL puts them on one live map. Click any place for its datasheet, its story and a first pass at a deal, with the source and year behind every number.",
+  features: [
+    {
+      title: "Explore the map",
+      video: { src: `${M}/map.mp4`, poster: `${M}/map-poster.jpg`, alt: "The map: Philadelphia in 3D, turning and zooming." },
+      text: "A live 3D map with boundaries from state down to census tract, datasets to switch on, and “Ask the map”: a question in plain words, and the map moves to the answer.",
+      image: big("map", "The map: Philadelphia in 3D, the Data panel on the left and “Ask the map” on the right."),
+    },
+    {
+      title: "A datasheet for every place",
+      text: "Any U.S. state, county, city or town, ZIP code or census tract. Every value shows its source and year, its margin of error, how reliable it is, and the same value for the county, state and nation. A missing value says why.",
+      image: big("places", "Places: “Every place, every number sourced.”, a search box and the ways in: Find markets, Compare places and Deal sketch."),
+    },
+    {
+      title: "Find markets, compare places",
+      text: "Criteria in, ranked places out, with what was left out and why. Two to six places side by side, at any level, against a baseline.",
+    },
+    {
+      title: "Visions",
+      text: "A place as quick tap-through cards, like a phone story, each with its sources. It reads as a page too, and opens as editable slides to save as PowerPoint.",
+    },
+    {
+      title: "Deal sketch",
+      text: "Does a building pencil? Local rents in; NOI, loan and gap out, each line with its formula, as a live Excel model to download or edit in the browser.",
+      image: big("deal", "Deal sketch: “Does it pencil?”, with each input marked as yours, sourced or a starting value."),
+    },
+    {
+      title: "Bring your own AI",
+      text: "Vision REAL is also an MCP server with the same tools, so a reader, the map's assistant and a connected AI model all get the same numbers.",
+    },
+  ],
+  numbers: [
+    ["5", "levels of place: state, county, city or town, ZIP code and census tract"],
+    ["7", "public data sources in the current release, all federal"],
+    ["1", "call to publish a new dataset to the map, the feed and subscribers"],
+    ["0", "owner names: the address lookup describes parcels, never people"],
+  ],
+  principles: [
+    "Every value is a record: its source, year, margin of error and reliability.",
+    "Missing is never zero; a missing value says why.",
+    "Areas, not people.",
+  ],
+  sources: [
+    "U.S. Census Bureau: American Community Survey (5-year), Population Estimates, Building Permits Survey",
+    "Census LEHD LODES jobs data",
+    "BEA regional GDP and personal income",
+    "BLS CPI-U (via FRED), to restate dollars",
+    "Census Gazetteer and cartographic boundaries",
+    "FEMA flood zones; Philadelphia and Allegheny County parcel records",
+  ],
+  next: { title: "Handle With Care", href: "/work/handle-with-care", card: "/media/work/portfolio-2024/card-1", description: "A 2024 design portfolio: urban design, GIS, product design, film and a photo zine." },
+};
+---
+
+<WorkPage p={p} />

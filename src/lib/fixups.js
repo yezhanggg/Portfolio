@@ -32,7 +32,8 @@ function fixNodes(nodes, page) {
     if (n.href && n.href.includes(TYPEFACE_DRIVE_ID)) n.href = TYPEFACE_FILE;
     if (n.opacity === "0" && (n.type === "button" || n.type === "box")) continue; // hover-only overlays
     // Play/pause and sound glyphs Wix draws over its video boxes (rebuilt as real controls).
-    if (n.type === "svg" && videos.some((v) => inside(n.box, v.box) && n.box[2] < 120)) continue;
+    // (only square glyphs: the black plate under WELCOME on the phone / sits inside its video too)
+    if (n.type === "svg" && Math.abs(n.box[2] - n.box[3]) < n.box[2] * 0.2 && videos.some((v) => inside(n.box, v.box) && n.box[2] < 120)) continue;
     // Wix widget chrome that has no meaning off Wix: gallery page counters, "Now Playing" badge.
     if (n.type === "text" && n.plain && (/^\d+\/\d+$/.test(n.html) || n.html === "Now Playing")) continue;
 
@@ -102,6 +103,9 @@ function addPortfolioEntries(page) {
     if (dLine) d.nodes.push({ ...dLine, box: [dLine.box[0], 762, dLine.box[2], dLine.box[3]] });
   }
   const m = page.views.mobile;
+  // The footer (social icons, email, ©) turned round on its own on phones (a loop measured on Wix,
+  // applied to the group in applyMotion); it stays still now.
+  for (const n of m.nodes) if (n.origin && n.anim?.some((a) => a.loop)) (delete n.anim, delete n.origin);
   const mLike = m.nodes.find((n) => n.label === "Archive");
   if (mLike) {
     const shift = 96; // room for the two rows added below
@@ -131,6 +135,15 @@ function addPortfolioEntries(page) {
     }
   }
   page.builder = true;
+  // Phone: the footer (icons, email, ©) is set relative to its own top, and builder.js puts it at
+  // the foot of the sheet, whatever the screen's height (data-foot, site.css "kit-dock").
+  const foot = m.nodes.filter((n) => !n.piece && !n.joint && n.box[1] >= 600 && n.box[2] < m.canvas - 2);
+  const y0 = Math.min(...foot.map((n) => n.box[1]));
+  for (const n of foot) {
+    n.foot = true;
+    moveDown(n, -y0);
+  }
+  page.phone = { ...page.phone, frame: "dock", up: false }; // (the builder frames itself; BACK is a piece)
 }
 
 // Motion measured on the live Wix pages (migration/scripts/motion_audit.mjs → apply_motion.mjs):
@@ -265,15 +278,40 @@ const logoSpinsFaster = (view) => view.nodes.forEach((n) => n.type === "image" &
 function modeBoxes(page) {
   page.noChat = true; // no chat bubble on this page
   const MODES = [["CREATIVE", "/portfolio"], ["PROFESSIONAL", "/professional"]];
-  const at = { desktop: { size: 200, xs: [235.5, 744.5], y: 390 }, mobile: { size: 96, xs: [85, 235], y: 342 } };
-  for (const [name, view] of Object.entries(page.views)) {
-    const { size, xs, y } = at[name];
-    const font = view.nodes.find((n) => n.type === "button")?.style?.["font-family"];
-    view.nodes = view.nodes.filter((n) => !(n.type === "button" && n.href));
+  const d = page.views.desktop;
+  {
+    const font = d.nodes.find((n) => n.type === "button")?.style?.["font-family"];
+    d.nodes = d.nodes.filter((n) => !(n.type === "button" && n.href));
     // The two boxes mirror each other: each shows the side that faces the middle of the page.
-    MODES.forEach(([label, href], i) => view.nodes.push(cube(xs[i], y, size, { href, label, words: label.split(" "), font, rest: [-20, i ? 30 : -30], spin: i ? -70 : 70 })));
-    logoSpinsFaster(view);
+    MODES.forEach(([label, href], i) => d.nodes.push(cube([235.5, 744.5][i], 390, 200, { href, label, words: label.split(" "), font, rest: [-20, i ? 30 : -30], spin: i ? -70 : 70 })));
+    logoSpinsFaster(d);
   }
+  // Phone: one column, CREATIVE above and PROFESSIONAL below, the turning logo between them at the
+  // centre of the screen. They mirror top to bottom as the desktop pair mirrors left to right: the
+  // upper box is seen from below, the lower from above, each word on the edge nearest the logo.
+  // They don't spin on their own; each turns a quarter now and then, in turn (cubes.js).
+  const m = page.views.mobile;
+  const note = m.nodes.find((n) => n.label === "BEST EXPERIENCE ON COMPUTER");
+  const logo = m.nodes.find((n) => n.type === "image");
+  const font = note?.style?.["font-family"];
+  if (note) {
+    // (the phone is no longer second best: the line says how to go on instead, and holds still)
+    Object.assign(note, { label: "PICK A SIDE \u00b7 TAP TO ENTER", box: [20, 0, 280, 22], labelBox: [20, 0, 280, 22], style: { ...note.style, "font-size": "12.5px", "letter-spacing": "0.14em", "white-space": "nowrap" } });
+    delete note.anim;
+    delete note.hover;
+  }
+  if (logo) {
+    const spin = d.nodes.find((n) => n.type === "image" && n.anim?.some((a) => a.loop));
+    logo.box = [139.5, 210, 41, 60];
+    if (spin) logo.anim = spin.anim;
+  }
+  m.nodes = m.nodes.filter((n) => !(n.type === "button" && n.href));
+  MODES.forEach(([label, href], i) =>
+    m.nodes.push(cube(160, [118, 362][i], 116, { href, label, words: label.split(" "), font, rest: [i ? -20 : 20, i ? 30 : -30], spin: i ? -70 : 70, wordsAt: i ? "top" : "bottom", tick: i ? 1800 : 0 }))
+  );
+  logoSpinsFaster(m);
+  m.height = 480;
+  page.phone = { ...page.phone, block: [0, 480] }; // the logo, not the line, is the middle
 }
 
 // /copy-of-notice ("explore with curiosity") said "under maintenance". It is now one large box to
@@ -367,6 +405,17 @@ function disperseGrid(page) {
     const video = view.nodes.find((n) => n.type === "video" && n.mask);
     if (video) video.disperse = true;
   }
+  // Phone: the grid a little larger (23 px gutters) and centred in the screen by phoneFrame; the
+  // plate and WELCOME grow with it.
+  const m = page.views.mobile, grid = m.nodes.find((n) => n.disperse);
+  if (!grid) return;
+  const [gx, gy] = grid.box, k = 274 / grid.box[2], X = (x) => 23 + (x - gx) * k, Y = (y) => gy + (y - gy) * k;
+  for (const n of m.nodes) {
+    if (n === m.nodes[0] && n.type === "box") continue; // the white ground
+    n.box = [X(n.box[0]), Y(n.box[1]), n.box[2] * k, n.box[3] * k];
+    if (n.labelBox) n.labelBox = [X(n.labelBox[0]), Y(n.labelBox[1]), n.labelBox[2] * k, n.labelBox[3] * k];
+    if (n.type === "button" && n.style) n.style = { ...n.style, "font-size": "22px" };
+  }
 }
 
 // Ye's contact email moved from the Penn address to Gmail; the old pages still print the old one.
@@ -432,6 +481,99 @@ function oldHomeLinks(page) {
   for (const view of Object.values(page.views)) fix(view.nodes);
 }
 
+// ---- Phones: one way back, and the page framed in the screen -------------------------------------
+// Every phone page gets one BACK at the top centre (drawn by [...path].astro, site.css "Phone
+// chrome"), always one level up; the canvas's own HOME/BACK buttons on the phone layout go (they
+// pointed to different places on different pages, some twice, some halfway down).
+const PARENT = {
+  "": null, notice: null, portfolio: null,
+  art: "/portfolio", photomagazine: "/portfolio", photography: "/portfolio", arcgis: "/portfolio", ideation: "/portfolio",
+  motion: "/portfolio", "my-clothing-brand": "/portfolio", aboutme: "/portfolio", cloudss: "/portfolio", sessionarchive: "/portfolio",
+  typeface: "/portfolio", zhaeng: "/portfolio", "zhaeng/welcome": "/portfolio", "zhaeng/1": "/portfolio", "zhaeng/2": "/portfolio", "zhaeng/3": "/portfolio",
+  zineone: "/photomagazine", zinetwo: "/photomagazine", zinethree: "/photomagazine", order: "/photomagazine",
+  dream: "/photography", hmm: "/photography", who: "/photography",
+  "book-no-1": "/ideation", "brain-cell-no-2": "/ideation", "brain-cell-no-3": "/ideation", cdtc: "/ideation", green: "/ideation", 可以: "/ideation",
+  chill: "/motion", dance: "/motion", fire: "/motion", skin: "/motion",
+  "copy-of-magazine": "/magazine", "copy-of-vol-1": "/magazine", "copy-of-vol-2": "/magazine",
+};
+const PAGE_NAMES = { "/portfolio": "Creative", "/photomagazine": "Zine", "/photography": "Photography", "/ideation": "random ideation", "/motion": "Motion Edits", "/magazine": "magazine", "/notice": "the start" };
+function phoneNav(page, route) {
+  page.phone ||= {};
+  if (page.phone.up === undefined) page.phone.up = route in PARENT ? PARENT[route] : "/notice";
+  if (!page.phone.up) return;
+  page.phone.upName = PAGE_NAMES[page.phone.up] || page.phone.up.slice(1);
+  const m = page.views.mobile;
+  m.nodes = m.nodes.filter((n) => !(n.type === "button" && n.href && /^\s*(home|back)\s*$/i.test(n.label || "")));
+}
+
+// The content block of each layout, so a phone page can be centred in the visible screen (when it
+// fits) or scroll without the canvas's empty top and tail (Base.astro does the arithmetic before
+// first paint). A node covering the whole canvas is a backdrop: it fills the screen instead.
+function phoneFrame(page) {
+  const m = page.views.mobile, W = m.canvas, H = m.height;
+  let ground = page.phone.ground;
+  const isBackdrop = (n) => !n.fixed && !n.href && ["box", "image", "video"].includes(n.type) && n.box[0] <= 1 && n.box[1] <= 1 && n.box[2] >= W - 2 && n.box[3] >= H * 0.9;
+  let ct = Infinity, cb = 0, first = null;
+  for (const n of m.nodes) {
+    if (n.fixed || n.foot === false) continue;
+    if (isBackdrop(n)) {
+      n.backdrop = true;
+      if (!ground && n.type === "box" && n.bg && !/rgba\([^)]*,\s*0\)/.test(n.bg)) ground = n.bg;
+      continue;
+    }
+    if (n.opacity === "0") continue;
+    const [, y, w, h] = n.box, a = ((n.rotate || 0) * Math.PI) / 180;
+    const rh = n.rotate ? Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)) : h;
+    const top = y + h / 2 - rh / 2, bottom = top + rh + (n.type === "text" ? 4 : 0);
+    if (top < ct) [ct, first] = [top, n];
+    cb = Math.max(cb, bottom);
+  }
+  if (!isFinite(ct)) [ct, cb] = [0, H];
+  if (page.phone.block) [ct, cb] = page.phone.block;
+  ct = Math.max(0, ct);
+  cb = Math.min(cb, H);
+  const hasForm = m.nodes.some((n) => n.type === "input");
+  const mode = page.phone.frame || (hasForm ? "flow" : page.fit === true ? "fit" : "auto");
+  const hero = !!first && ["image", "video", "gallery", "slideshow"].includes(first.type) && first.box[2] >= W - 2;
+  const d = page.views.desktop;
+  page.frame = {
+    m: [H, Math.round(ct), Math.round(cb), mode],
+    d: [d.height, 0, d.height, page.fit ? "fit" : "none"],
+    hero: hero ? 1 : 0,
+    ground: ground && !/^(#fff(fff)?|rgb\(255, ?255, ?255\)|white)$/i.test(ground) ? ground : undefined,
+  };
+}
+
+// /city-vision: only the stick figures. The 3D slideshow of renders between them is gone and the
+// figures under it move up to close the gap. [y from, shift, new height] per layout.
+function cityVisionFigures(page) {
+  const at = { desktop: [900, -484], mobile: [700, -285] };
+  for (const [name, view] of Object.entries(page.views)) {
+    const [from, dy] = at[name];
+    view.nodes = view.nodes.filter((n) => n.type !== "slideshow");
+    for (const n of view.nodes) {
+      if (n.box[1] <= 0 && n.box[3] >= view.height - 1) {
+        n.box = [n.box[0], n.box[1], n.box[2], n.box[3] + dy]; // the white ground
+      } else if (n.box[1] >= from) {
+        moveDown(n, dy);
+        if (n.mask?.box) n.mask.box = [n.mask.box[0], n.mask.box[1] + dy, n.mask.box[2], n.mask.box[3]];
+      }
+    }
+    view.height += dy;
+  }
+}
+
+// /arcgis on phones: the StoryMap was a 172px strip in the middle of a white page. It now fills the
+// screen under BACK (site.css ".screen") and scrolls inside itself, like the desktop page.
+function arcgisScreen(page) {
+  const m = page.views.mobile;
+  const map = m.nodes.find((n) => n.type === "iframe");
+  if (!map) return;
+  Object.assign(map, { fixed: true, screen: true, box: [0, 100, 320, 445], vw: 320, vh: 545 });
+  m.height = 200;
+  for (const n of m.nodes) if (n.type === "box") n.box = [0, 0, 320, 200];
+}
+
 export function applyFixups(page) {
   for (const view of Object.values(page.views)) view.nodes = fixNodes(view.nodes, page);
   newEmail(page);
@@ -446,7 +588,12 @@ export function applyFixups(page) {
   if (page.site === "yz" && page.slug === "copy-of-notice") exploreBox(page);
   if (page.site === "yz" && page.slug === "index") disperseGrid(page);
   if (page.site === "yz" && page.slug === "aboutme") aboutMeFits(page);
+  if (page.site === "yz" && page.slug === "city-vision") cityVisionFigures(page);
+  if (page.site === "yz" && page.slug === "arcgis") arcgisScreen(page);
   if (page.site === "yz") singleHome(page);
   oldHomeLinks(page);
+  const slug = page.slug === "index" ? "" : page.slug;
+  phoneNav(page, page.site === "zhaeng" ? ["zhaeng", slug].filter(Boolean).join("/") : slug);
+  phoneFrame(page);
   return page;
 }

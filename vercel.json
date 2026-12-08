@@ -4,6 +4,14 @@
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/about", "destination": "/aboutme", "permanent": true },
+    { "source": "/archive", "destination": "/sessionarchive", "permanent": true },
+    { "source": "/magazine", "destination": "/photomagazine", "permanent": true },
+    { "source": "/copy-of-magazine", "destination": "/zineone", "permanent": true },
+    { "source": "/copy-of-vol-1", "destination": "/zinetwo", "permanent": true },
+    { "source": "/copy-of-vol-2", "destination": "/zinethree", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/widget.js",

@@ -5,8 +5,8 @@ import { applyFixups } from "./fixups.js";
 const modules = import.meta.glob("../data/pages/*.json", { eager: true });
 // Pages taken off the site (their data stays): /home; /copy-of-notice, the old "explore with
 // curiosity" box (the way in is /notice, with only CREATIVE and PROFESSIONAL); and five ZHAENG
-// pages, leaving ZHAENG as /zhaeng/1, 2 and 3.
-const REMOVED = new Set(["home", "copy-of-notice", ...["33-sec", "blank", "cautious", "me", "still"].map((s) => `zhaeng/${s}`)]);
+// pages, leaving ZHAENG as /zhaeng/1, 2 and 3. Duplicates (see MOVED below) are off too.
+const REMOVED = new Set(["home", "copy-of-notice", "archive", "magazine", "copy-of-magazine", "copy-of-vol-1", "copy-of-vol-2", ...["33-sec", "blank", "cautious", "me", "still"].map((s) => `zhaeng/${s}`)]);
 export const pages = Object.values(modules)
   .map((m) => applyFixups(structuredClone(m.default ?? m)))
   .filter((page) => !REMOVED.has(routeOf(page)));
@@ -25,13 +25,27 @@ const ORIGINS = [
   ["https://yegnahz.wixsite.com/zhaeng", "/zhaeng"],
 ];
 
+// Pages deleted for good, and the page that replaces each (vercel.json redirects them too).
+// /archive was the same pictures as /sessionarchive; the /magazine set (/copy-of-magazine,
+// /copy-of-vol-1, /copy-of-vol-2) was a second copy of the zines at /photomagazine (/zineone,
+// /zinetwo, /zinethree).
+const MOVED = {
+  "/about": "/aboutme",
+  "/archive": "/sessionarchive",
+  "/magazine": "/photomagazine",
+  "/copy-of-magazine": "/zineone",
+  "/copy-of-vol-1": "/zinetwo",
+  "/copy-of-vol-2": "/zinethree",
+};
+
 // Old absolute Wix URLs become site-relative paths; everything else is left alone.
 export function localHref(href) {
   if (!href) return undefined;
   for (const [origin, prefix] of ORIGINS) {
     if (href === origin || href.startsWith(origin + "/") || href.startsWith(origin + "?") || href.startsWith(origin + "#")) {
       const rest = href.slice(origin.length).replace(/\?lightbox=[^#]*/, "");
-      return decodeURI(prefix + rest) || "/";
+      const path = decodeURI(prefix + rest) || "/";
+      return MOVED[path.replace(/[?#].*/, "")] ? MOVED[path.replace(/[?#].*/, "")] + path.replace(/^[^?#]*/, "") : path;
     }
   }
   return href;

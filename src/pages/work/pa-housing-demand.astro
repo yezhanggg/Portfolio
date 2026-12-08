@@ -1,0 +1,94 @@
+---
+// PA Housing Demand, Ye's MUSA 5500 project (PORTFOLIO on /professional). Words from the project's
+// README (~/Documents/YZMUSA5500); screenshots of the live site and two of its notebook figures.
+import WorkPage from "../../components/WorkPage.astro";
+
+const M = "/media/work/pa-housing-demand";
+const big = (name, alt, w = ["1200", "2000"]) => ({ src: `${M}/${name}`, w, alt });
+
+const p = {
+  index: "04 / 06",
+  title: "PA Housing Demand",
+  year: "2026",
+  accent: "#1f5c4f",
+  site: "yezhanggg.github.io/YZMUSA5500",
+  tagline: ["Legal does not mean built.", "Where would a backyard home pay?"],
+  summary: "PA Housing Demand: where Pennsylvania is growing, and where a backyard home would pay for itself, across all 3,445 census tracts.",
+  meta: [
+    ["ROLE", "Solo: data, analysis, models and website"],
+    ["MADE FOR", "MUSA 5500, Geospatial Data Science in Python, University of Pennsylvania, Fall 2026"],
+    ["SCOPE", "All 3,445 census tracts in Pennsylvania"],
+    ["BUILT WITH", "Python (pandas, GeoPandas, scikit-learn, rasterio, OSMnx), React, MapLibre GL"],
+  ],
+  links: [
+    { label: "OPEN THE SITE", href: "https://yezhanggg.github.io/YZMUSA5500/" },
+    { label: "CODE AND NOTEBOOK", href: "https://github.com/yezhanggg/YZMUSA5500" },
+  ],
+  cards: [
+    { src: `${M}/hero`, w: ["1600", "2400"], alt: "PA Housing Demand: the outline of Pennsylvania with the towns that allow backyard homes in green, under “Backyard homes for Pennsylvania?”" },
+    big("map", ""),
+    big("slides", ""),
+  ],
+  question:
+    "House Bill 2186 would allow a small backyard home (an ADU) on every home lot in Pennsylvania. It passed the House but is not law. And legal does not mean built: a backyard home only gets built where people want to live and the rent covers the cost.",
+  answer:
+    "Across all 3,445 census tracts, the project asks four questions. Where are people, homes, jobs and rents growing? Did that change after 2019? Where would a new ADU pay for itself? And how many could be built by 2031?",
+  features: [
+    {
+      title: "Growth, before and after 2019",
+      text: "Growth in people, homes, jobs and rents for every tract, with the Census margins of error checked. Growth slowed after 2019: job growth fell from 0.95% a year to 0.31%.",
+      frame: "paper",
+      image: big("trends", "Three maps of Pennsylvania's census tracts: how growth changed after 2019.", ["1200", "1509"]),
+    },
+    {
+      title: "Where an ADU pays",
+      video: { src: `${M}/payoff.mp4`, poster: `${M}/payoff-poster.jpg`, alt: "The tool: switching the unit, the build cost and the loan rate, and the tracts that pay off change." },
+      text: "A rent-against-cost test for four kinds of unit, three build costs and three loan rates. An ADU pays off in about 1 tract in 10 (356 tracts), mostly around Philadelphia; with realistic financing, 173.",
+      image: big("map", "The tool: Pennsylvania's tracts coloured by whether a one-bedroom backyard cottage pays off, with the controls for unit, build cost and loan rate."),
+    },
+    {
+      title: "Trend groups, land and access",
+      text: "Tracts grouped by how they grew (K-means, Gaussian mixture and Ward). Developed land from NLCD land-cover rasters, and jobs within 30 minutes along the street network (OSMnx). Demand, payoff and room all line up in only 93 tracts, mostly in the Philadelphia suburbs.",
+    },
+    {
+      title: "A forecast to 2031",
+      text: "A gradient-boosting model, picked on 2015–19 with spatial cross-validation, explains 49% of where towns built in 2020–24 (past permits alone: 44%). By 2031: about 800 ADUs under today's rules, about 4,200 under HB 2186.",
+      frame: "paper",
+      image: big("forecast", "Maps of the forecast: where Pennsylvania's towns are expected to build.", ["1200", "1547"]),
+    },
+    {
+      title: "Open from end to end",
+      text: "One notebook in four parts, run top to bottom, with the data download, the pipeline, the datasets, the figures and the slides on GitHub.",
+      image: big("notebook", "The code page: “ADUs in Pennsylvania: the analysis”, the notebook's four parts and its table of contents."),
+    },
+    {
+      title: "The talk",
+      text: "Fifteen slides on a turning ring, presented from the same site: the question, the nine sources, the five steps and what they found.",
+      video: { src: `${M}/slides.mp4`, poster: `${M}/slides-poster.jpg`, alt: "The talk: slides turning on a ring, from the title to the first findings." },
+    },
+  ],
+  numbers: [
+    ["3,445", "census tracts, every one in Pennsylvania"],
+    ["356 → 173", "tracts where an ADU pays off, before and after realistic financing"],
+    ["49%", "of 2020–24 building explained by the permit model, picked on 2015–19"],
+    ["800 → 4,200", "ADUs expected by 2031: under today's rules, and under HB 2186"],
+  ],
+  principles: [
+    "Census margins of error are checked, not ignored.",
+    "Models are judged on places and years they never saw.",
+    "Estimates, not legal advice.",
+  ],
+  sources: [
+    "U.S. Census Bureau: American Community Survey, decennial counts, building permits",
+    "Census LEHD LODES jobs data",
+    "IRS migration data",
+    "Freddie Mac mortgage rates",
+    "NLCD land cover rasters",
+    "OpenStreetMap streets",
+    "Town ADU rules from online town codes, such as eCode360",
+  ],
+  next: { title: "Vision REAL", href: "/work/vision-real", card: "/media/work/vision-real/card-1", description: "A free, live map of real estate data, with a sourced datasheet for every U.S. place." },
+};
+---
+
+<WorkPage p={p} />

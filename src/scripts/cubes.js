@@ -12,7 +12,9 @@ const zoom = () => (document.querySelector(".view") ? Number(getComputedStyle(do
 // Added here: a box that is one button turns by itself under the pointer (data-spin, degrees per
 // second), and tabbing to a button on a hidden side brings that side round.
 const FACING = { front: [0, 0], back: [0, 180], right: [0, -90], left: [0, 90], top: [-90, 0], bottom: [90, 0] };
-const noHover = matchMedia("(hover: none)").matches;
+// Touch (Base.astro's html.touch): nothing spins forever; each box turns a quarter now and then
+// (the two on /notice in turn), a drag of 10px or more turns it and never enters, a tap enters.
+const touchUI = () => document.documentElement.classList.contains("touch");
 // Chrome paints anything under perspective at one image pixel per CSS pixel: soft on dense screens.
 // There the box is laid out --ck times larger and scaled back down (site.css).
 const blink = "userAgentData" in navigator || /Chrome\//.test(navigator.userAgent);
@@ -27,7 +29,8 @@ for (const el of document.querySelectorAll("[data-cube]")) {
 
   const draw = () => (box.style.setProperty("--rx", `${x.toFixed(2)}deg`), box.style.setProperty("--ry", `${y.toFixed(2)}deg`));
   el.style.setProperty("--ck", dense);
-  const turning = () => spin && !drag && (over || noHover);
+  const turning = () => spin && !drag && over;
+  let quiet = 0; // (touch) no quarter turns until then: the visitor has just turned it
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -60,7 +63,7 @@ for (const el of document.querySelectorAll("[data-cube]")) {
   addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.px, dy = e.clientY - drag.py;
-    if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved && Math.hypot(dx, dy) < (e.pointerType === "touch" ? 10 : 6)) return;
     moved = true;
     el.classList.add("dragging");
     tx = drag.x - dy / 2;
@@ -71,11 +74,38 @@ for (const el of document.querySelectorAll("[data-cube]")) {
     if (!drag || e.pointerId !== drag.id) return;
     drag = null;
     el.classList.remove("dragging");
+    // A box turned by a finger settles on the nearest quarter, its tilt back at rest, a word facing.
+    if (moved && spin && touchUI()) {
+      quiet = performance.now() + 4000;
+      tx = rest[0];
+      ty = rest[1] + 90 * Math.round((ty - rest[1]) / 90);
+      wake();
+    }
   };
   addEventListener("pointerup", release);
   addEventListener("pointercancel", release);
   // Letting go after a drag must not open the button under the pointer.
   el.addEventListener("click", (e) => moved && (e.preventDefault(), e.stopPropagation()), true);
+  // A tap on a phone box: it squares up, everything else fades, and it grows past the screen's
+  // edges as the next page opens (site.css "Entering a box").
+  if (el.href && el.hasAttribute("data-words-at")) {
+    el.addEventListener("click", (e) => {
+      if (moved || !touchUI() || reduceMotion || e.defaultPrevented) return;
+      e.preventDefault();
+      [tx, ty] = [0, near(0, ty, 90)];
+      wake();
+      el.classList.add("going");
+      document.documentElement.classList.add("entering");
+      setTimeout(() => location.assign(el.href), 440);
+    });
+    addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      el.classList.remove("going", "tapped");
+      document.documentElement.classList.remove("entering");
+      [tx, ty] = rest;
+      wake();
+    });
+  }
   el.addEventListener("dragstart", (e) => e.preventDefault());
 
   if (spin) {
@@ -101,7 +131,15 @@ for (const el of document.querySelectorAll("[data-cube]")) {
     el.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && leave());
     el.addEventListener("focus", () => el.matches(":focus-visible") && enter());
     el.addEventListener("blur", () => over && leave());
-    if (noHover) (wake(), addEventListener("resize", wake));
+    // Touch: a quarter turn every 3.6 s (offset by data-tick, so the two boxes take turns); it
+    // looks the same afterwards, as every upright side carries the word.
+    const tick = () => {
+      if (touchUI() && !drag && performance.now() > quiet && shown() && !document.hidden) {
+        ty += spin > 0 ? 90 : -90;
+        wake();
+      }
+    };
+    setTimeout(() => setInterval(tick, 3600), 1200 + Number(el.dataset.tick || (spin > 0 ? 0 : 1800)));
   } else {
     el.addEventListener("focusin", (e) => {
       const to = FACING[e.target.closest("[data-side]")?.dataset.side];

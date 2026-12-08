@@ -48,6 +48,23 @@ a {
     overflow: hidden;
   }
 }
+/* Once Base.astro has run, its classes decide instead of the width alone: a phone held sideways
+   keeps the phone layout (as a centred column), an iPad keeps the desktop one. */
+html.js.vm .view-desktop,
+html.js.vm .fixed-desktop,
+html.js:not(.vm) .view-mobile,
+html.js:not(.vm) .fixed-mobile {
+  display: none;
+}
+html.js.vm .view-mobile,
+html.js.vm .fixed-mobile,
+html.js:not(.vm) .view-desktop,
+html.js:not(.vm) .fixed-desktop {
+  display: block;
+}
+html.js.vm .view-mobile {
+  overflow: hidden;
+}
 
 .n {
   position: absolute;
@@ -86,6 +103,13 @@ a {
 .fixed-top {
   position: relative;
   z-index: 2;
+}
+/* An embed that fills the phone screen under BACK and scrolls inside itself (/arcgis; fixups.js). */
+.fixed-top > .n.screen {
+  left: 0 !important;
+  top: calc(env(safe-area-inset-top) + 56px) !important;
+  width: 100% !important;
+  height: calc(100dvh - env(safe-area-inset-top) - 56px) !important;
 }
 
 /* Text */
@@ -204,7 +228,8 @@ a.svg {
   opacity: 0;
   transform: scale(1.07);
 }
-.vbox.playing:hover .vb-play {
+html:not(.touch) .vbox.playing:hover .vb-play,
+.vbox.playing.tapped .vb-play {
   opacity: 1;
   transform: none;
 }
@@ -216,7 +241,8 @@ a.svg {
   opacity: 0;
 }
 .vbox.playing .vb-sound,
-.vbox:hover .vb-sound {
+html:not(.touch) .vbox:hover .vb-sound,
+.vbox.tapped .vb-sound {
   opacity: 1;
 }
 @media (max-width: 749px) {
@@ -236,7 +262,8 @@ a.svg {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.slide a.zoom:hover::after {
+html:not(.touch) .slide a.zoom:hover::after,
+.slide a.zoom.tapped::after {
   opacity: 1;
 }
 
@@ -338,7 +365,8 @@ a.svg {
   visibility: visible;
   transition: transform var(--slide-ms, 1000ms) cubic-bezier(0.87, 0, 0.13, 1);
 }
-.show-nav:hover {
+html:not(.touch) .show-nav:hover,
+.show-nav.tapped {
   opacity: 0.6;
 }
 /* Full-width banners: slide backgrounds stretch with the screen. */
@@ -438,29 +466,37 @@ a.svg {
 .hv .lbl {
   transition: color var(--htr, 0.2s) ease, letter-spacing var(--htr, 0.2s) ease, font-size var(--htr, 0.2s) ease, background-color var(--htr, 0.2s) ease, opacity var(--htr, 0.2s) ease, box-shadow var(--htr, 0.2s) ease, filter var(--htr, 0.2s) ease;
 }
-.hv-c:hover .lbl {
+html:not(.touch) .hv-c:hover .lbl,
+.hv-c.tapped .lbl {
   color: var(--hc) !important;
 }
-.hv-ls:hover .lbl {
+html:not(.touch) .hv-ls:hover .lbl,
+.hv-ls.tapped .lbl {
   letter-spacing: var(--hls) !important;
 }
-.hv-td:hover .lbl {
+html:not(.touch) .hv-td:hover .lbl,
+.hv-td.tapped .lbl {
   text-decoration: var(--htd) !important;
 }
-.hv-fw:hover .lbl {
+html:not(.touch) .hv-fw:hover .lbl,
+.hv-fw.tapped .lbl {
   font-weight: var(--hfw) !important;
   -webkit-text-stroke: var(--hfb, 0) currentColor;
 }
-.hv-fs:hover .lbl {
+html:not(.touch) .hv-fs:hover .lbl,
+.hv-fs.tapped .lbl {
   font-style: var(--hfs) !important;
 }
-.hv-fz:hover .lbl {
+html:not(.touch) .hv-fz:hover .lbl,
+.hv-fz.tapped .lbl {
   font-size: var(--hfz) !important;
 }
-.hv-bg:hover {
+html:not(.touch) .hv-bg:hover,
+.hv-bg.tapped {
   background-color: var(--hbg) !important;
 }
-.hv-bc:hover {
+html:not(.touch) .hv-bc:hover,
+.hv-bc.tapped {
   box-shadow: inset 0 1px 0 var(--hbc), inset 0 -1px 0 var(--hbc);
 }
 /* A measured border width means a frame on all four sides (the ZHAENG picture links); its colour
@@ -468,21 +504,27 @@ a.svg {
 .hv-bc.hv-bw {
   box-shadow: inset 0 0 0 var(--hbw) transparent;
 }
-.hv-bc.hv-bw:hover {
+html:not(.touch) .hv-bc.hv-bw:hover,
+.hv-bc.hv-bw.tapped {
   box-shadow: inset 0 0 0 var(--hbw) var(--hbc);
 }
-.hv-o:hover {
+html:not(.touch) .hv-o:hover,
+.hv-o.tapped {
   opacity: var(--ho) !important;
 }
-.hv-f:hover {
+html:not(.touch) .hv-f:hover,
+.hv-f.tapped {
   filter: var(--hf) !important;
 }
-.hv-sh:hover {
+html:not(.touch) .hv-sh:hover,
+.hv-sh.tapped {
   box-shadow: var(--hsh) !important;
 }
 /* Hover boxes: the parts marked hb-show appear while the pointer is over the box (they fade in
-   and leave at once, as on the original), and the box comes to the front. */
-.hbox:hover,
+   and leave at once, as on the original), and the box comes to the front. On touch the first tap
+   opens a box (.open, interactions.js) and a second tap follows its link. */
+html:not(.touch) .hbox:hover,
+.hbox.open,
 .hbox:has(:focus-visible) {
   z-index: 1;
 }
@@ -491,7 +533,8 @@ a.svg {
   visibility: hidden;
   transition: opacity var(--hb-ms, 400ms) ease-in-out;
 }
-.hbox:hover .hb-show,
+html:not(.touch) .hbox:hover .hb-show,
+.hbox.open .hb-show,
 .hbox:has(:focus-visible) .hb-show {
   opacity: 1;
   visibility: visible;
@@ -620,7 +663,8 @@ a.cube:focus-visible .cube-edge {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.cube:hover .cube-words,
+html:not(.touch) .cube:hover .cube-words,
+.cube.tapped .cube-words,
 .cube:focus-visible .cube-words,
 .cube.on .cube-words {
   opacity: 1;
@@ -634,10 +678,46 @@ a.cube:focus-visible .cube-edge {
   justify-content: flex-start;
   align-items: flex-end;
 }
-@media (hover: none) {
-  .cube-words {
-    opacity: 1;
-  }
+html.touch .cube-words {
+  opacity: 1;
+}
+/* On a phone (data-words-at, fixups.js modeBoxes) a box carries its word on the four upright sides
+   only, so it is never upside down, centred on the edge nearest the logo between the two boxes. */
+.cube[data-words-at] .cube-top .cube-words,
+.cube[data-words-at] .cube-bottom .cube-words {
+  display: none;
+}
+.cube[data-words-at] .cube-words {
+  align-items: center !important;
+  text-align: center;
+  padding: calc(var(--cs) * 0.07);
+  font-size: calc(var(--cs) * 0.15);
+}
+.cube[data-words-at="bottom"] .cube-words {
+  justify-content: flex-end !important;
+}
+.cube[data-words-at="top"] .cube-words {
+  justify-content: flex-start !important;
+}
+.cube[data-words-at] {
+  -webkit-touch-callout: none;
+  transition: scale 0.09s ease-out;
+}
+.cube[data-words-at].tapped {
+  scale: 0.96;
+}
+.cube[data-words-at].tapped .cube-edge {
+  border-width: calc(2px * var(--ck));
+}
+/* Entering a box: it squares up, the rest fades, and it grows past the edges of the screen. */
+html.entering .view-mobile > :not(.cube.going) {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.cube.going {
+  scale: 7 !important;
+  transition: scale 0.32s cubic-bezier(0.55, 0, 0.8, 0.2) 0.18s !important;
+  z-index: 3;
 }
 /* Background media pinned to the screen while the page scrolls over it. */
 .sticky {
@@ -668,6 +748,14 @@ a.cube:focus-visible .cube-edge {
    video while the tiles are apart. The video keeps playing underneath so the canvas can copy it. */
 canvas.disperse {
   pointer-events: none;
+}
+/* (a finger dragged across the grid parts the tiles; the page must not take it as a scroll) */
+html.touch [data-disperse] {
+  touch-action: none;
+}
+/* On a phone the scattered tiles may fly past the canvas edge. */
+html.vm .view-mobile:has([data-disperse]) {
+  overflow: visible;
 }
 .vbox.apart {
   opacity: 0;
@@ -860,7 +948,8 @@ html.kit-empty .kit-hint {
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease, min-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), padding 0.35s ease, margin 0.35s ease, opacity 0.25s ease;
 }
-.chip:hover,
+html:not(.touch) .chip:hover,
+.chip.tapped,
 .chip:focus-visible {
   transform: translateY(-2px);
   border-color: #000;
@@ -901,7 +990,8 @@ html.kit-empty .kit-hint {
 .chip-plus::after {
   transform: rotate(90deg);
 }
-.chip:hover .chip-plus,
+html:not(.touch) .chip:hover .chip-plus,
+.chip.tapped .chip-plus,
 .chip:focus-visible .chip-plus {
   opacity: 1;
   transform: rotate(90deg);
@@ -966,9 +1056,11 @@ html.kit-empty .kit-hint {
   text-underline-offset: 4px;
   transition: color 0.2s ease, letter-spacing 0.2s ease, text-decoration-color 0.2s ease;
 }
-.kit-help:hover,
+html:not(.touch) .kit-help:hover,
+.kit-help.tapped,
 .kit-help:focus-visible,
-.kit-more button:hover,
+html:not(.touch) .kit-more button:hover,
+.kit-more button.tapped,
 .kit-more button:focus-visible {
   color: #c7c7c7;
   font-style: italic;
@@ -981,7 +1073,8 @@ html.kit-empty .kit-hint {
   font: 400 26px/1.1 dinneuzeitgroteskltw01-_812426, "Helvetica Neue", Arial, sans-serif;
   letter-spacing: 0;
 }
-.kit-help:hover,
+html:not(.touch) .kit-help:hover,
+.kit-help.tapped,
 .kit-help:focus-visible {
   letter-spacing: 3.5px;
 }
@@ -1000,57 +1093,154 @@ html.kit-empty .kit-hint {
   font: inherit;
   color: #8a8a8a;
 }
-.kit-more button:hover,
+html:not(.touch) .kit-more button:hover,
+.kit-more button.tapped,
 .kit-more button:focus-visible {
   letter-spacing: 0.26em;
 }
-@media (max-width: 749px) {
-  .kit {
-    top: 8px;
-    bottom: 8px;
-    left: 8px;
-    width: 116px;
-    padding: 10px 6px;
-    border-radius: 12px;
-    letter-spacing: 0.12em;
-  }
-  .kit-list {
-    gap: 5px;
-  }
-  .chip {
-    min-height: 32px;
-    padding: 4px 8px;
-    font-size: 13px;
-  }
-  .chip img {
-    height: 44px;
-  }
-  .chip {
-    gap: 6px;
-  }
-  .chip-plus {
-    width: 11px;
-    height: 11px;
-  }
-  .chip-plus::before,
-  .chip-plus::after {
-    width: 10px;
-    margin-left: -5px;
-  }
-  .kit-hint-big {
-    font-size: 13px;
-    letter-spacing: 0.24em;
-  }
-  .kit-hint-small {
-    font-size: 10px;
-  }
-  .kit-help {
-    font-size: 19px;
-  }
-  .kit-more {
-    flex-direction: column;
-    gap: 2px;
-  }
+/* Phone: the page is one screen, a blank sheet over a dock of word cards. Drag a card up onto the
+   sheet and let go to set it; drag a placed word to move it, or back onto the dock to take it off;
+   tap a card to drop it in; tap a placed word to open it (builder.js). */
+html.kit-dock,
+html.kit-dock body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.kit-dock .view-mobile {
+  margin-top: calc((env(safe-area-inset-top) + 12px) / var(--z));
+}
+html.kit-dock .view-mobile [data-foot] {
+  translate: 0 calc(var(--foot-y, 0) * 1px);
+}
+html.kit-dock .piece {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+html.kit-dock #yz-chat {
+  display: none; /* (its corner would sit on the dock) */
+}
+html.kit-dock .kit {
+  top: auto;
+  left: calc(env(safe-area-inset-left) + 8px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: auto;
+  padding: 0;
+  border-radius: 18px;
+  transition: background-color 0.12s ease;
+}
+html.kit-dock .kit.drop {
+  background: #e6e6e6;
+}
+html.kit-dock .kit-list {
+  flex-direction: row;
+  gap: 8px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 12px;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+html.kit-dock .chip {
+  width: auto;
+  max-width: 260px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border-radius: 10px;
+  font-size: 16px;
+  overflow: visible;
+  scroll-snap-align: start;
+  touch-action: pan-x;
+  -webkit-touch-callout: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease, max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), padding 0.3s ease, margin 0.3s ease, opacity 0.25s ease;
+}
+html.kit-dock .chip > span {
+  overflow: visible;
+}
+html.kit-dock .chip img {
+  height: 36px;
+}
+html.kit-dock .chip.gone {
+  max-width: 0;
+  height: 44px;
+  min-height: 44px;
+  margin: 0 0 0 -8px;
+  padding: 0;
+}
+html.kit-dock .chip-plus {
+  width: 11px;
+  height: 11px;
+}
+html.kit-dock .chip-plus::before,
+html.kit-dock .chip-plus::after {
+  width: 11px;
+  margin-left: -5.5px;
+}
+html.kit-dock .kit-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  margin: 0;
+  padding: 0 14px;
+}
+html.kit-dock .kit-help {
+  font-size: 22px;
+  padding: 0;
+  line-height: 44px;
+}
+html.kit-dock .kit-say {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.kit-dock .kit-more {
+  flex-direction: row;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+html.kit-dock .kit-more button {
+  min-height: 44px;
+  font-size: 10px;
+}
+html.kit-dock .kit-hint {
+  left: 0 !important;
+  right: 0;
+}
+html.kit-dock .kit-hint-big {
+  font-size: 15px;
+}
+html.kit-dock .kit-hint-small {
+  font-size: 11px;
+}
+/* the first word placed says what it can do, once */
+.kit-coach {
+  position: absolute;
+  margin: 0;
+  translate: -50% 0;
+  font: 9px/1 var(--kit-mono);
+  letter-spacing: 0.18em;
+  color: #8a8a8a;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: kit-coach 2.4s ease both;
+}
+@keyframes kit-coach {
+  0%, 100% { opacity: 0; }
+  12%, 80% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kit-ants {
@@ -1085,7 +1275,8 @@ html.kit-empty .kit-hint {
   pointer-events: auto;
   transition: text-decoration-color 0.3s ease, letter-spacing 0.3s ease;
 }
-.tour-go:hover,
+html:not(.touch) .tour-go:hover,
+.tour-go.tapped,
 .tour-go:focus-visible {
   text-decoration-color: currentColor;
   letter-spacing: 0.36em;
@@ -1098,13 +1289,138 @@ html.kit-empty .kit-hint {
   }
 }
 
-/* ---- A page that fits the window (page.fit): it never scrolls ---- */
-html.fit,
-html.fit body {
+/* ---- How a page sits in the window (Base.astro decides before first paint) ---------------------
+   one:  the page's content block fits the visible screen: centred in it, nothing scrolls.
+   flow: it scrolls, without the canvas's empty top and tail (phones).
+   The page's own colour is under everything, so no white band shows below, beside or behind it. */
+html {
+  background: var(--ground, #fff);
+}
+body {
+  background: transparent;
+}
+html.one,
+html.one body {
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
 }
-/* (centred in the window when the window is taller than the page; the view is zoomed) */
-html.fit .view {
-  margin-top: calc(var(--fit-top, 0px) / var(--z));
+html.one .view {
+  margin-top: calc(var(--top) / var(--z));
+}
+html.vm.one .view-mobile {
+  height: calc(var(--cb) * 1px) !important;
+}
+html.vm.flow .view-mobile {
+  margin-top: calc((env(safe-area-inset-top) + 56px) / var(--z) - var(--ct) * 1px);
+  height: calc(var(--cb) * 1px + (env(safe-area-inset-bottom) + 56px) / var(--z)) !important;
+}
+html.vm.flow.hero .view-mobile {
+  margin-top: calc(var(--ct) * -1px);
+}
+/* A backdrop (a box, picture or film covering the whole phone canvas) fills the whole screen on a
+   one-screen page, under the notch and the home indicator. */
+html.vm.one .view-mobile > .backdrop {
+  position: fixed;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+  width: calc(100vw / var(--z)) !important;
+  height: calc(100lvh / var(--z)) !important;
+  transform: none !important;
+}
+html.vm.one .view-mobile > .backdrop img {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  object-fit: cover;
+}
+html.vm.one .view-mobile > .backdrop video,
+html.vm.one .view-mobile > video.backdrop {
+  object-fit: cover !important;
+}
+
+/* ---- Phone chrome: one BACK at the top centre of every phone page, one level up ---------------- */
+.chrome {
+  display: none;
+}
+html.vm .chrome {
+  display: block;
+}
+.chrome-up {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 6px);
+  translate: -50% 0;
+  min-width: 120px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding-left: 0.3em; /* tracked capitals sit centred */
+  color: #fff;
+  mix-blend-mode: difference; /* black on white, white on pictures */
+  font: 15px/1 dinneuzeitgroteskltw01-_812426, "Barlow Condensed", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.3em;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 5px;
+  transition: letter-spacing 0.25s ease, text-decoration-color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.chrome-up.tapped,
+.chrome-up:focus-visible,
+html:not(.touch) .chrome-up:hover {
+  letter-spacing: 0.38em;
+  text-decoration-color: currentColor;
+  outline: none;
+}
+html.land .chrome-up {
+  left: calc(env(safe-area-inset-left) + 10px);
+  translate: none;
+}
+html[data-overlay] :is(.chrome, .tour) {
+  visibility: hidden;
+}
+
+/* ---- Touch: no grey flash; a press shows itself ------------------------------------------------- */
+html.touch {
+  -webkit-tap-highlight-color: transparent;
+}
+html.touch :is(a, button, [role="button"]):not(.hv):not(.cube):not(.chrome-up):not(.chip):not(.piece) {
+  transition: scale 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+html.touch :is(a, button, [role="button"]).tapped:not(.hv):not(.cube):not(.chrome-up):not(.chip):not(.piece) {
+  scale: 0.97;
+  opacity: 0.55;
+  transition-duration: 0.06s;
+}
+html.touch :is(.cube, [data-disperse], [data-rate]) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.touch :is(a, button, [role="button"]).tapped {
+    scale: none;
+  }
+}
+
+/* Phone dock with every word on the page: one dashed slot, which says where words go back. */
+html.kit-dock .kit-list:not(:has(.chip:not(.gone)))::before {
+  content: "ALL ON THE PAGE \00B7  DROP ONE HERE TO PUT IT BACK";
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1px dashed #c7c7c7;
+  border-radius: 10px;
+  font: 9px/1 var(--kit-mono);
+  letter-spacing: 0.14em;
+  color: #8a8a8a;
+  white-space: nowrap;
+}
+html.kit-dock .kit-list:not(:has(.chip:not(.gone))) {
+  -webkit-mask-image: none;
+  mask-image: none;
 }

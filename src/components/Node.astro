@@ -9,11 +9,11 @@ const bleed = n.bleed && !inSlide;
 const hv = hoverBits(n.hover);
 const entering = n.anim && n.anim.some((a) => !a.loop);
 // Extra classes/attributes shared by every node type: animation, hover state, pointer tracking.
-const fx = [...hv.cls, n.anim ? "anim" : "", entering ? "enter" : "", n.sticky ? "sticky" : "", n.hshow ? "hb-show" : ""].filter(Boolean);
+const fx = [...hv.cls, n.anim ? "anim" : "", entering ? "enter" : "", n.sticky ? "sticky" : "", n.hshow ? "hb-show" : "", n.backdrop ? "backdrop" : ""].filter(Boolean);
 // data-mouse = how far (px) a picture travels when it follows the pointer; see interactions.js.
 // data-rate = how many times faster a looping animation runs under the pointer.
 // data-piece / data-joint = a movable piece of a page the visitor builds (/portfolio; builder.js).
-const fxAttrs = { ...(n.mouse ? { "data-mouse": n.mouse.d, "data-mouse-ms": n.mouse.ms, "data-mouse-inset": n.mouse.inset } : {}), ...(n.scrollK ? { "data-scroll-k": n.scrollK } : {}), ...(n.rate ? { "data-rate": n.rate } : {}), ...(n.piece ? { "data-piece": n.piece, draggable: "false" } : {}), ...(n.joint ? { "data-joint": "" } : {}) };
+const fxAttrs = { ...(n.mouse ? { "data-mouse": n.mouse.d, "data-mouse-ms": n.mouse.ms, "data-mouse-inset": n.mouse.inset } : {}), ...(n.scrollK ? { "data-scroll-k": n.scrollK } : {}), ...(n.rate ? { "data-rate": n.rate } : {}), ...(n.piece ? { "data-piece": n.piece, draggable: "false" } : {}), ...(n.joint ? { "data-joint": "" } : {}), ...(n.foot ? { "data-foot": "" } : {}) };
 // A video that fills the page is a background; anything smaller is a "video box" the visitor can
 // click to play or pause, as on the original site. A box that plays by itself (the opening page)
 // has no controls: nothing the visitor does stops it.
@@ -87,7 +87,7 @@ const SIDES = ["front", "back", "right", "left", "top", "bottom"];
 )}
 
 {n.type === "cube" && (
-  <CubeTag class:list={["n", "cube", fx]} style={css({ ...frame, "--cs": px(w), "font-family": n.font })} data-cube={n.rest.join(",")} data-spin={n.spin} data-intro={n.intro} {...(href ? { ...linkAttrs, "aria-label": n.label, draggable: "false" } : {})}>
+  <CubeTag class:list={["n", "cube", fx]} style={css({ ...frame, "--cs": px(w), "font-family": n.font })} data-cube={n.rest.join(",")} data-spin={n.spin} data-intro={n.intro} data-words-at={n.wordsAt} data-tick={n.tick} {...(href ? { ...linkAttrs, "aria-label": n.label, draggable: "false" } : {})}>
     <div class="cube-box" style={`--rx:${n.rest[0]}deg;--ry:${n.rest[1]}deg`}>
       {SIDES.map((side) => (
         <div class={`cube-side cube-${side}`} data-side={side}>
@@ -103,7 +103,7 @@ const SIDES = ["front", "back", "right", "left", "top", "bottom"];
 )}
 
 {n.type === "text" && (
-  <div class:list={["n", "t", fx, { bleed, nw: n.lines === 1 }]} style={css({ ...frame, height: undefined, "min-height": frame.height, ...fontFix(n.style) })} set:html={rewriteLinks(n.html)} />
+  <div class:list={["n", "t", fx, { bleed, nw: n.lines === 1 }]} {...fxAttrs} style={css({ ...frame, height: undefined, "min-height": frame.height, ...fontFix(n.style) })} set:html={rewriteLinks(n.html)} />
 )}
 
 {n.type === "button" && (
@@ -130,9 +130,9 @@ const SIDES = ["front", "back", "right", "left", "top", "bottom"];
 
 {n.type === "svg" && (
   href ? (
-    <a class:list={["n", "svg", fx]} style={css({ ...frame, fill: n.fill, color: n.color })} {...linkAttrs} aria-label={n.label} set:html={n.html} />
+    <a class:list={["n", "svg", fx]} {...fxAttrs} style={css({ ...frame, fill: n.fill, color: n.color })} {...linkAttrs} aria-label={n.label} set:html={n.html} />
   ) : (
-    <div class:list={["n", "svg", fx]} style={css({ ...frame, fill: n.fill, color: n.color })} set:html={n.html} />
+    <div class:list={["n", "svg", fx]} {...fxAttrs} style={css({ ...frame, fill: n.fill, color: n.color })} set:html={n.html} />
   )
 )}
 
@@ -177,7 +177,7 @@ const SIDES = ["front", "back", "right", "left", "top", "bottom"];
 )}
 
 {n.type === "iframe" && n.src && (
-  <iframe class:list={["n", { bleed }]} data-yt-frame={n.yt} style={css({ ...frame, border: "0" })} src={n.src} title={n.title || ""} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen />
+  <iframe class:list={["n", { bleed, screen: n.screen }]} data-yt-frame={n.yt} style={css({ ...frame, border: "0" })} src={n.src} title={n.title || ""} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen />
 )}
 
 {n.type === "gallery" && (() => {
