@@ -1,11 +1,13 @@
 // The QR city on /professional. The page opens on the code itself, as large as the screen allows.
-// Click it and it opens into a city: the streets part, a black-roofed building grows out of every
-// dark module, and the camera tilts down to the corner while the whole city glides into its place
-// at the left of the page. Click the city (or press Escape) and it folds back into the code where it
+// Click it and it opens into a city, drawn in hairlines (after Lucas Marques's Hairline figures,
+// reference/hairline): the streets part, a building grows out of every dark module, its black roof
+// pales to a white plate as the camera tilts down to the corner, and the whole city glides into its
+// place at the right of the page. White plates, pale grey hairlines, no shadow and no colour: the
+// building under the pointer rises and takes the one dark stroke. Click the city (or press Escape) and it folds back into the code where it
 // stands, flat and scannable in its slot; click that and the city rises again. Once
 // open, the city turns under a drag like the boxes on /notice (or with the arrow keys), all the way
 // round, and settles back to the corner when the pointer leaves it. Left alone, the city lives:
-// every building breathes up and down a little and lights come on here and there in colour.
+// every building breathes up and down a little, and now and then one takes the dark stroke.
 //
 // Everything is read from the page, which encodes the code at build time (professional.astro):
 //   [data-qr-city]: where the city settles (code + quiet zone), with data-size, data-quiet and
@@ -28,6 +30,10 @@ const hash = (x, y) => {
   const r = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return r - Math.floor(r);
 };
+// Hairline's light palette: the dark stroke, silhouettes, inner lines, the palest lines.
+const HL = { hi: [35, 35, 39], edge: [164, 164, 172], mid: [195, 195, 201], lo: [224, 224, 228] };
+const ink = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+const mix3 = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const grey = (L, a = 1) => {
   const v = Math.round(clamp(L) * 255);
   return a < 1 ? `rgba(${v},${v},${v},${a.toFixed(3)})` : `rgb(${v},${v},${v})`;
@@ -119,16 +125,15 @@ function setup(slot) {
   const groups = [...new Set(buildings.map((l) => l.g))];
   const plinths = lots.filter((l) => !l.dark);
   // Left alone, the city lives: each building breathes on its own slow beat (landmarks barely), and
-  // lights in the site's colours come on and fade out on random buildings.
+  // now and then one takes the dark stroke for a moment.
   const beat = new Map(groups.map((g, i) => [g, {
     A: /^[fa]/.test(g) ? 0.05 : 0.1 + 0.08 * hash(i, 7),
     w: (2 * Math.PI) / (2.6 + 2.2 * hash(i, 3)),
     p: 2 * Math.PI * hash(3, i),
   }]));
-  const LIGHTS = ["#7c3aed", "#0070e0", "#ff3b6b", "#00c27a", "#ff9f1c", "#00b8d9", "#ffd60a"].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
   let calm = 0, life = 0, spawnIn = 0; // calm: 0..1, how alive (fades in when untouched)
-  const lights = []; // { g, rgb, t0, dur }
-  const glow = new Map(); // this frame: building group -> { rgb, k }
+  const lights = []; // { g, t0, dur }
+  const glow = new Map(); // this frame: building group -> { k }, how dark its stroke is
   const bob = (g) => {
     const b = calm > 0.001 && beat.get(g);
     return b ? calm * b.A * Math.sin(life * b.w + b.p) : 0;
@@ -168,9 +173,9 @@ function setup(slot) {
     const vw = root.clientWidth, vh = innerHeight, wide = vw >= 980;
     // the slot's module (CSS sizes the slot from it)
     const uz = Math.max(1, Math.min(vw / 1440, vh / 900)); // (larger laptops: the city grows too)
-    const target = wide ? Math.min(420 * uz, 0.52 * vh) : Math.min(vw, 560) - 32;
+    const target = wide ? Math.min(360 * uz, 0.42 * vh) : Math.min(0.26 * vw, 100);
     let md = Math.floor((target * dpr) / G);
-    md = wide ? Math.max(md, Math.round(8 * dpr)) : Math.min(md, Math.floor(11 * dpr));
+    md = wide ? Math.max(md, Math.round(7 * dpr)) : Math.max(1, md);
     root.style.setProperty("--m", `${md / dpr}px`);
     Object.assign(canvas.style, { width: `${vw}px`, height: `${vh}px` });
     const w = Math.round(vw * dpr), h = Math.round(vh * dpr);
@@ -181,10 +186,9 @@ function setup(slot) {
     // The city: centred on the slot, sized so the base seen corner-on spans it.
     const r = slot.getBoundingClientRect(), c = canvas.getBoundingClientRect();
     const across = 2 * (N + 2 * BORDER) * Math.SQRT1_2;
-    // (larger than the slot on a wide screen, reaching out into the margin, away from the text)
-    // (on a phone, a little larger than the slot but never wider than the window)
-    const big = wide ? 1.55 : Math.min(1.2, (vw - 24) / r.width), out = wide ? ((big - 1) * r.width) / 2 : 0, half = (r.width * big) / 2;
-    const mid = Math.max(r.left + r.width / 2 - out, 24 + half); // (never past the window's left edge)
+    // (a little larger than the slot, centred on it, and never past the window's edges)
+    const big = wide ? 1.3 : 1.25, half = (r.width * big) / 2;
+    const mid = Math.min(Math.max(r.left + r.width / 2, 16 + half), vw - 16 - half);
     D = { S: (r.width * dpr * big) / across, cx: (mid - c.left) * dpr, cy: (r.top + r.height / 2 - c.top) * dpr };
     K = { S: md, cx: Math.round((r.left + r.width / 2 - c.left) * dpr), cy: Math.round((r.top + r.height / 2 - c.top) * dpr) };
   }
@@ -220,50 +224,37 @@ function setup(slot) {
     const side = sy >= 0 ? 1 : -1, ys = cy >= 0 ? 1 : -1;
     const pad = 0.6 / S; // lots that touch overlap by 0.6 device px, so no seam shows between them
     const gp = c.gap / 2;
-    // Every grey reaches nothing at 90 degrees, keyed to the elevation, not to time.
-    const edgeA = 0.38 * (1 - smooth(70, 88, c.elev));
-    const floorA = 0.12 * (1 - smooth(45, 65, c.elev));
-    const shadowA = c.sunEl < 89.9 ? 1 - smooth(70, 86, c.elev) : 0;
-    const gridA = 1 - smooth(40, 75, c.elev);
-    const slabT = 1 - smooth(80, 90, c.elev);
-    // Facades: lit by the sun's side, unlit ones a mid grey; two visible faces are kept apart.
-    const sx = Math.cos(c.sunAz * DEG), sy2 = Math.sin(c.sunAz * DEG), k = 0.4 + 0.6 * Math.cos(c.sunEl * DEG);
-    let Lf = 0.56 + 0.4 * Math.max(0, ys * sy2) * k, Ls = 0.56 + 0.4 * Math.max(0, side * sx) * k;
-    if (Math.abs(Lf - Ls) < 0.1) {
-      const mid = (Lf + Ls) / 2, s = Lf >= Ls ? 1 : -1;
-      [Lf, Ls] = [mid + 0.05 * s, mid - 0.05 * s];
-    }
+    // Hairline: white plates, pale grey lines, one dark stroke. The lines fade out as the camera
+    // comes overhead, and the roofs darken to the code's black, so the plan is the code again.
+    const vis = 1 - smooth(70, 88, c.elev); // how much of the line drawing shows
+    const gridA = 0.9 * (1 - smooth(40, 75, c.elev));
+    const roofInk = smooth(52, 86, c.elev); // 0: white plates (the city) .. 1: black (the code)
+    const floorA = vis * (1 - smooth(45, 65, c.elev));
     const showF = Math.abs(cy) * S >= 0.35, showS = Math.abs(sy) * S >= 0.35;
-    const quad = (pts) => {
-      ctx.moveTo(pts[0], pts[1]);
-      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-      ctx.closePath();
+    const quad = (pts, path = ctx) => {
+      path.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) path.lineTo(pts[i], pts[i + 1]);
+      path.closePath();
     };
     const pt = (x, y, z) => [P.x(x, y), P.y(x, y, z)];
+    ctx.lineWidth = Math.max(1, 0.9 * dpr);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
 
-    // The model base: its sides, its top, the faint module grid.
+    // The model base: two sides and the top, plates with a hairline edge, and the faint module grid.
     ctx.globalAlpha = c.slab;
-    const x0 = -BORDER, x1 = N + BORDER, yEdge = ys > 0 ? x1 : x0;
-    ctx.beginPath();
-    quad([...pt(x0, yEdge, 0), ...pt(x1, yEdge, 0), ...pt(x1, yEdge, -SLAB), ...pt(x0, yEdge, -SLAB)]);
-    ctx.fillStyle = grey(lerp(1, 0.953, slabT));
-    ctx.fill();
-    const sxEdge = side > 0 ? x1 : x0;
-    ctx.beginPath();
-    quad([...pt(sxEdge, x0, 0), ...pt(sxEdge, x1, 0), ...pt(sxEdge, x1, -SLAB), ...pt(sxEdge, x0, -SLAB)]);
-    ctx.fillStyle = grey(lerp(1, 0.902, slabT));
-    ctx.fill();
+    const x0 = -BORDER, x1 = N + BORDER, yEdge = ys > 0 ? x1 : x0, sxEdge = side > 0 ? x1 : x0;
+    const base = new Path2D();
+    quad([...pt(x0, yEdge, 0), ...pt(x1, yEdge, 0), ...pt(x1, yEdge, -SLAB), ...pt(x0, yEdge, -SLAB)], base);
+    quad([...pt(sxEdge, x0, 0), ...pt(sxEdge, x1, 0), ...pt(sxEdge, x1, -SLAB), ...pt(sxEdge, x0, -SLAB)], base);
     const top = new Path2D();
-    top.moveTo(...pt(x0, x0, 0));
-    top.lineTo(...pt(x1, x0, 0));
-    top.lineTo(...pt(x1, x1, 0));
-    top.lineTo(...pt(x0, x1, 0));
-    top.closePath();
+    quad([...pt(x0, x0, 0), ...pt(x1, x0, 0), ...pt(x1, x1, 0), ...pt(x0, x1, 0)], top);
     ctx.fillStyle = "#fff";
+    ctx.fill(base);
     ctx.fill(top);
-    ctx.lineWidth = 1;
-    if (edgeA > 0.004) {
-      ctx.strokeStyle = `rgba(0,0,0,${(0.55 * edgeA).toFixed(3)})`;
+    if (vis > 0.004) {
+      ctx.strokeStyle = ink(HL.edge, vis);
+      ctx.stroke(base);
       ctx.stroke(top);
     }
     if (gridA > 0.004) {
@@ -274,12 +265,12 @@ function setup(slot) {
         ctx.moveTo(...pt(0, i, 0));
         ctx.lineTo(...pt(N, i, 0));
       }
-      ctx.strokeStyle = `rgba(0,0,0,${(0.071 * gridA).toFixed(3)})`;
+      ctx.strokeStyle = ink(HL.lo, gridA);
       ctx.stroke();
     }
 
-    // Light lots: low white slabs (their faces only show while the camera is low).
-    const pf = new Path2D(), ps = new Path2D(), pt2 = new Path2D(), po = new Path2D();
+    // Light lots: low paving slabs, plates outlined in the palest line.
+    const pave = new Path2D();
     for (const l of plinths) {
       const g = c.build ? c.build.plinth(l) : 1;
       if (g <= 0) continue;
@@ -289,73 +280,30 @@ function setup(slot) {
       if (lift >= 0.35) {
         if (showF) {
           const [px, py, qx, qy] = ys > 0 ? [dx, dy, cx, cyy] : [ax, ay, bx, by];
-          pf.moveTo(px, py); pf.lineTo(qx, qy); pf.lineTo(qx, qy + lift); pf.lineTo(px, py + lift); pf.closePath();
+          quad([px, py, qx, qy, qx, qy + lift, px, py + lift], pave);
         }
         if (showS) {
           const [ex, ey] = side > 0 ? [bx, by] : [ax, ay], [fx2, fy2] = side > 0 ? [cx, cyy] : [dx, dy];
-          ps.moveTo(ex, ey); ps.lineTo(fx2, fy2); ps.lineTo(fx2, fy2 + lift); ps.lineTo(ex, ey + lift); ps.closePath();
+          quad([ex, ey, fx2, fy2, fx2, fy2 + lift, ex, ey + lift], pave);
         }
       }
-      pt2.moveTo(ax, ay); pt2.lineTo(bx, by); pt2.lineTo(cx, cyy); pt2.lineTo(dx, dy); pt2.closePath();
+      quad([ax, ay, bx, by, cx, cyy, dx, dy], pave);
     }
-    ctx.fillStyle = "#f7f7f7";
-    ctx.fill(pf);
-    ctx.fillStyle = "#ebebeb";
-    ctx.fill(ps);
     ctx.fillStyle = "#fff";
-    ctx.fill(pt2);
-    if (edgeA > 0.004) {
-      po.addPath(pt2);
-      ctx.strokeStyle = `rgba(0,0,0,${(0.35 * edgeA).toFixed(3)})`;
-      ctx.stroke(po);
+    ctx.fill(pave);
+    if (vis > 0.004) {
+      ctx.strokeStyle = ink(HL.lo, vis);
+      ctx.stroke(pave);
     }
     ctx.globalAlpha = 1;
 
-    // Shadows: one path (overlaps don't darken twice), multiplied onto the base top and its slabs.
-    if (shadowA > 0.004) {
-      const t = 1 / Math.tan(c.sunEl * DEG), ddx = -Math.cos(c.sunAz * DEG) * t, ddy = -Math.sin(c.sunAz * DEG) * t;
-      // The outline of a footprint swept along the shadow: corners lit side first, then shifted ones.
-      const N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // outward normals of the edges A-B, B-C, C-D, D-A
-      const front = N4.map(([nx, ny]) => nx * ddx + ny * ddy > 0);
-      const tpl = [];
-      for (let i = 0; i < 4; i++) {
-        const fp = front[(i + 3) % 4], fn = front[i];
-        if (!fp && !fn) tpl.push([i, 0]);
-        else if (fp && fn) tpl.push([i, 1]);
-        else if (fn) tpl.push([i, 0], [i, 1]);
-        else tpl.push([i, 1], [i, 0]);
-      }
-      const sh = new Path2D();
-      for (const l of buildings) {
-        const h = l.h * (c.build ? c.build.grow(l) : 1) + (lift.get(l.g) || 0) + bob(l.g);
-        if (h < 0.02) continue;
-        const L = l.x + (l.L ? 0 : gp), R = l.x + 1 - (l.R ? 0 : gp), T = l.y + (l.T ? 0 : gp), B = l.y + 1 - (l.B ? 0 : gp);
-        const cs = [[L, T], [R, T], [R, B], [L, B]];
-        tpl.forEach(([i, s], j) => {
-          const [X, Y] = cs[i], q = pt(X + s * ddx * h, Y + s * ddy * h, 0);
-          j ? sh.lineTo(...q) : sh.moveTo(...q);
-        });
-        sh.closePath();
-      }
-      ctx.save();
-      ctx.clip(top);
-      ctx.globalCompositeOperation = "multiply";
-      ctx.globalAlpha = c.slab;
-      ctx.fillStyle = grey(lerp(1, 0.92, shadowA)); // (glass throws a light shadow)
-      ctx.fill(sh);
-      ctx.restore();
-    }
-
-    // Buildings, back to front: front face, side face, black roof, then their hairlines. The front
-    // face is the y side facing the camera, FL-FR (its x = L and x = R ends); the side face the x side.
+    // Buildings, back to front: each a white block, its roof a plate (black in plan), then its
+    // hairlines: the faces' edges and the roof's, none where a landmark's lots meet; the floors in
+    // the palest line. The front face is the y side facing the camera, FL-FR (its x = L and x = R
+    // ends); the side face the x side.
     const floorsShow = floorA > 0.004 && (0.84 * S * ce) / dpr >= 4;
-    // Glass: the walls let the city behind them through; the roofs are smoked glass that turns solid
-    // black as the camera comes overhead, so the plan is the code again.
-    const GLASS = 0.38, roofGlass = lerp(0.62, 1, smooth(55, 88, c.elev));
-    const faceF = grey(Lf, GLASS), faceS = grey(Ls, GLASS);
-    // A light washes a building's walls in its colour and makes its roof glow.
-    const mix = (L, t, k, a) => `rgba(${t.rgb.map((v) => Math.round(L * 255 + (v - L * 255) * k)).join(",")},${a.toFixed(3)})`;
-    const box = (L, R, T, B, z0, z1, l, roofA, t) => {
+    const roofFill = grey(1 - roofInk);
+    const box = (L, R, T, B, z0, z1, l) => {
       const zl = S * (z1 - z0) * ce;
       const A = pt(L, T, z1), Bp = pt(R, T, z1), C = pt(R, B, z1), D = pt(L, B, z1);
       const [FL, FR] = ys > 0 ? [D, C] : [A, Bp];
@@ -363,26 +311,31 @@ function setup(slot) {
       const Sd = showS && zl >= 0.35 && !(l && (side > 0 ? l.R : l.L));
       // the visible x face runs e0 (back) to e1 (front)
       const [e0, e1] = side > 0 ? (ys > 0 ? [Bp, C] : [C, Bp]) : ys > 0 ? [A, D] : [D, A];
-      if (F) {
-        ctx.beginPath();
-        quad([FL[0], FL[1], FR[0], FR[1], FR[0], FR[1] + zl, FL[0], FL[1] + zl]);
-        ctx.fillStyle = t ? mix(Lf, t, 0.7 * t.k, GLASS + 0.35 * t.k) : faceF;
-        ctx.fill();
-      }
-      if (Sd) {
-        ctx.beginPath();
-        quad([e0[0], e0[1], e1[0], e1[1], e1[0], e1[1] + zl, e0[0], e0[1] + zl]);
-        ctx.fillStyle = t ? mix(Ls, t, 0.55 * t.k, GLASS + 0.3 * t.k) : faceS;
-        ctx.fill();
-      }
+      ctx.fillStyle = "#fff";
+      if (F) (ctx.beginPath(), quad([FL[0], FL[1], FR[0], FR[1], FR[0], FR[1] + zl, FL[0], FL[1] + zl]), ctx.fill());
+      if (Sd) (ctx.beginPath(), quad([e0[0], e0[1], e1[0], e1[1], e1[0], e1[1] + zl, e0[0], e0[1] + zl]), ctx.fill());
       ctx.beginPath();
       quad([...A, ...Bp, ...C, ...D]);
-      const ra = roofA * roofGlass;
-      ctx.fillStyle = t ? mix(0, t, 0.9 * t.k, ra + (1 - ra) * t.k) : ra < 1 ? `rgba(0,0,0,${ra.toFixed(3)})` : "#000";
-      if (t) [ctx.shadowColor, ctx.shadowBlur] = [`rgba(${t.rgb.join(",")},${(0.8 * t.k).toFixed(3)})`, 22 * dpr * t.k];
+      ctx.fillStyle = roofFill;
       ctx.fill();
-      ctx.shadowBlur = 0;
-      return { F, Sd, FL, FR, e0, e1, zl };
+      return { F, Sd, FL, FR, e0, e1, zl, A, Bp, C, D };
+    };
+    // its lines: the faces' edges, and the roof's where it meets no lot of its own landmark
+    const lines = (f, l) => {
+      ctx.beginPath();
+      if (f.F) {
+        const [D, C] = [f.FL, f.FR];
+        ctx.moveTo(D[0], D[1] + f.zl); ctx.lineTo(C[0], C[1] + f.zl);
+        if (!(l && l.L) && !(side < 0 && f.Sd)) (ctx.moveTo(D[0], D[1]), ctx.lineTo(D[0], D[1] + f.zl));
+        if (!(l && l.R) && !(side > 0 && f.Sd)) (ctx.moveTo(C[0], C[1]), ctx.lineTo(C[0], C[1] + f.zl));
+      }
+      if (f.Sd) {
+        const [e0, e1] = [f.e0, f.e1];
+        ctx.moveTo(e0[0], e0[1] + f.zl); ctx.lineTo(e1[0], e1[1] + f.zl); ctx.lineTo(e1[0], e1[1]);
+        if (!(l && (ys > 0 ? l.T : l.B))) (ctx.moveTo(e0[0], e0[1]), ctx.lineTo(e0[0], e0[1] + f.zl));
+      }
+      const roof = [[f.A, f.Bp, l && l.T], [f.Bp, f.C, l && l.R], [f.C, f.D, l && l.B], [f.D, f.A, l && l.L]];
+      for (const [p, q, shared] of roof) if (!shared) (ctx.moveTo(p[0], p[1]), ctx.lineTo(q[0], q[1]));
     };
     const order = orderFor(side, ys);
     for (const l of order) {
@@ -392,25 +345,13 @@ function setup(slot) {
       const h = l.h * g + lf + bob(l.g);
       const L = l.x + (l.L ? -pad : gp || -pad), R = l.x + 1 - (l.R ? -pad : gp || -pad);
       const T = l.y + (l.T ? -pad : gp || -pad), B = l.y + 1 - (l.B ? -pad : gp || -pad);
-      const tint = glow.get(l.g);
-      const f = box(L, R, T, B, 0, h, l, c.build ? c.build.roof(l) : 1, tint);
-      const ea = l.g === hot ? Math.max(edgeA, 0.8 * (lf / 0.6)) : edgeA;
-      if (ea > 0.004 && (f.F || f.Sd)) {
-        // Hairlines on true building edges only: none where a landmark's lots meet.
-        ctx.beginPath();
-        if (f.F) {
-          const [D, C] = [f.FL, f.FR];
-          ctx.moveTo(D[0], D[1] + f.zl); ctx.lineTo(C[0], C[1] + f.zl);
-          ctx.moveTo(D[0], D[1]); ctx.lineTo(C[0], C[1]);
-          if (!l.L && !(side < 0 && f.Sd)) (ctx.moveTo(D[0], D[1]), ctx.lineTo(D[0], D[1] + f.zl));
-          if (!l.R && !(side > 0 && f.Sd)) (ctx.moveTo(C[0], C[1]), ctx.lineTo(C[0], C[1] + f.zl));
-        }
-        if (f.Sd) {
-          const [e0, e1] = [f.e0, f.e1];
-          ctx.moveTo(e0[0], e0[1] + f.zl); ctx.lineTo(e1[0], e1[1] + f.zl); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e0[0], e0[1]);
-          if (!(ys > 0 ? l.T : l.B)) ctx.lineTo(e0[0], e0[1] + f.zl);
-        }
-        ctx.strokeStyle = `rgba(0,0,0,${ea.toFixed(3)})`;
+      const f = box(L, R, T, B, 0, h, l);
+      // the building under the pointer, or one taking its turn, takes the dark stroke
+      const k = Math.max(l.g === hot ? lf / 0.6 : 0, glow.get(l.g)?.k || 0);
+      const stroke = ink(mix3(HL.edge, HL.hi, Math.min(1, k)), vis);
+      if (vis > 0.004) {
+        lines(f, l);
+        ctx.strokeStyle = stroke;
         ctx.stroke();
       }
       if (floorsShow && (f.F || f.Sd)) {
@@ -423,13 +364,14 @@ function setup(slot) {
             ctx.lineTo(...pt(X, B, z));
           }
         }
-        ctx.strokeStyle = `rgba(0,0,0,${floorA.toFixed(3)})`;
+        ctx.strokeStyle = ink(mix3(HL.lo, HL.mid, Math.min(1, k)), floorA);
         ctx.stroke();
       }
-      // A rooftop plant or the mast: black on top, inside its roof, so it vanishes into it in plan.
+      // A rooftop plant or the mast: a small block of its own on the roof (black in plan, like it).
       if (l.detail && g > 0.98) {
         const [w, dh] = l.detail, cxm = l.x + 0.5, cym = l.y + 0.5;
-        box(cxm - w / 2, cxm + w / 2, cym - w / 2, cym + w / 2, h, h + dh, null, 1, tint);
+        const d = box(cxm - w / 2, cxm + w / 2, cym - w / 2, cym + w / 2, h, h + dh, null);
+        if (vis > 0.004) (lines(d, null), (ctx.strokeStyle = stroke), ctx.stroke());
       }
     }
   }
@@ -538,17 +480,17 @@ function setup(slot) {
     let living = calm > 0.001 || wants;
     if (living) {
       life += dt / 1000;
-      if ((spawnIn -= dt) <= 0 && wants && lights.length < 9) {
-        spawnIn = 220 + 420 * Math.random();
+      if ((spawnIn -= dt) <= 0 && wants && lights.length < 4) {
+        spawnIn = 600 + 900 * Math.random();
         const g = groups[Math.floor(Math.random() * groups.length)];
-        if (!lights.some((x) => x.g === g)) lights.push({ g, rgb: LIGHTS[Math.floor(Math.random() * LIGHTS.length)], t0: life, dur: 1.8 + 2 * Math.random() });
+        if (!lights.some((x) => x.g === g)) lights.push({ g, t0: life, dur: 2.2 + 1.6 * Math.random() });
       }
     }
     glow.clear();
     for (let i = lights.length - 1; i >= 0; i--) {
       const u = (life - lights[i].t0) / lights[i].dur;
       if (u >= 1 || calm <= 0.001) lights.splice(i, 1);
-      else glow.set(lights[i].g, { rgb: lights[i].rgb, k: calm * Math.sin(Math.PI * u) ** 2 });
+      else glow.set(lights[i].g, { k: calm * Math.sin(Math.PI * u) ** 2 });
     }
     if (calm <= 0.001 && !wants) living = false;
     // The building under the pointer rises a little (only in the city).
