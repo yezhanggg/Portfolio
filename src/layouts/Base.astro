@@ -1,6 +1,7 @@
 ---
 import "../styles/fonts.css";
 import "../styles/site.css";
+import SpeedInsights from "@vercel/speed-insights/astro";
 
 // frame: how a canvas page sits in the window (fixups.js, phoneFrame): per layout
 // [canvas height, content top, content bottom, mode], plus the page's ground colour.
@@ -22,6 +23,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), Astro.site)
     <meta property="og:url" content={canonical} />
     {description && <meta property="og:description" content={description} />}
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <SpeedInsights />
     <script is:inline>
       // Before first paint: which controls (touch or mouse), which canvas (320 phone or 980
       // desktop), and how big. Classes on <html>:
