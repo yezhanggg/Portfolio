@@ -2,7 +2,7 @@
 // Click it and it opens into a city, drawn in hairlines (after Lucas Marques's Hairline figures,
 // reference/hairline): the streets part, a building grows out of every dark module, its black roof
 // pales to a white plate as the camera tilts down to the corner, and the whole city glides into its
-// place at the right of the page. White plates, pale grey hairlines, no shadow and no colour: the
+// place, small, in the bottom-left corner of the page. White plates, pale grey hairlines, no shadow and no colour: the
 // building under the pointer rises and takes the one dark stroke. Click the city (or press Escape) and it folds back into the code where it
 // stands, flat and scannable in its slot; click that and the city rises again. Once
 // open, the city turns under a drag like the boxes on /notice (or with the arrow keys), all the way
@@ -173,9 +173,9 @@ function setup(slot) {
     const vw = root.clientWidth, vh = innerHeight, wide = vw >= 980;
     // the slot's module (CSS sizes the slot from it)
     const uz = Math.max(1, Math.min(vw / 1440, vh / 900)); // (larger laptops: the city grows too)
-    const target = wide ? Math.min(360 * uz, 0.42 * vh) : Math.min(0.26 * vw, 100);
+    const target = wide ? Math.min(150 * uz, 0.18 * vh) : Math.min(0.26 * vw, 100);
     let md = Math.floor((target * dpr) / G);
-    md = wide ? Math.max(md, Math.round(7 * dpr)) : Math.max(1, md);
+    md = Math.max(md, wide ? Math.round(3 * dpr) : 1);
     root.style.setProperty("--m", `${md / dpr}px`);
     Object.assign(canvas.style, { width: `${vw}px`, height: `${vh}px` });
     const w = Math.round(vw * dpr), h = Math.round(vh * dpr);

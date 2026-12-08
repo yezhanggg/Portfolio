@@ -4,8 +4,8 @@
 //
 // The page is a leaf of a book. Its bottom-right corner is dog-eared and stirs like the edge of a
 // curtain in a draught. Bring the pointer near and the corner lifts toward it, uncovering pure
-// black and a pair of eyes that live in it; rest there (or click / tap the corner) and the page
-// turns back. There is no box, no field and no line: "type anywhere / ask anything" sinks slowly
+// black and a pair of eyes that live in it; click or tap the corner and the page turns back (resting
+// there only lifts it further: it opens on a click alone). There is no box, no field and no line: "type anywhere / ask anything" sinks slowly
 // down the dark, a click anywhere puts a caret there, and what you type is written in the air.
 // While the assistant thinks, three dots blink where the reply will be; then the reply is typed out
 // there in green Courier, like a terminal answering.
@@ -703,8 +703,8 @@
     tune(fY, k, c);
   }
 
-  // Closed: the corner drifts in the draught, lifts toward a nearby pointer, and turns if the
-  // pointer rests on the words it uncovers.
+  // Closed: the corner drifts in the draught and lifts toward a nearby pointer, a little more while
+  // it rests on the words it uncovers; it turns only when clicked.
   function drift(dt) {
     var near = 0, aim = 45 * DEG, wind = REDUCED ? 0 : 1;
     if (ptr) {
@@ -728,7 +728,6 @@
       pPhi.v += (Math.random() - 0.5) * 1.4;
       gustAt = clock + 6 + Math.random() * 7;
     }
-    if (dwell >= DWELL) open(false);
   }
 
   // Open: the page is held turned back. Over the turned page it sags a little, as if it would fall
