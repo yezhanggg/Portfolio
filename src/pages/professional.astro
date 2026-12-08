@@ -2,9 +2,9 @@
 // The professional side of the site (CREATIVE / PROFESSIONAL on /notice): Ye's portfolio. One screen,
 // never scrolled. It opens on a QR code filling the screen. Click it and the code becomes a city, in
 // hairlines: the streets open, a building grows out of every black module, the roofs pale from the
-// code's black to white plates, and the city settles, small, in the bottom-left corner (src/scripts/qr-city.js).
+// code's black to white plates, and the city settles, a small emblem at the end of the name (src/scripts/qr-city.js).
 // Drag the city to turn it; click it and it folds back into the code where it stands.
-// On the left: BACK, the name, and the project in front; CONTACT beside the city in the corner. On the right: the work, a deck of thick cards
+// On the left: BACK, the name with the city at its end, and the project in front; CONTACT in the corner. On the right: the work, a deck of thick cards
 // (src/scripts/card-deck.js). Scroll anywhere (or drag, swipe, the arrow keys) to turn it; the card
 // in front plays its project and opens its page under /work (src/pages/work).
 import Base from "../layouts/Base.astro";
@@ -121,9 +121,9 @@ const SOCIAL = [
     else d.classList.add("qr-full");
     var r = Math.min(devicePixelRatio || 1, 3), w = d.clientWidth;
     var uz = Math.max(1, Math.min(w / 1440, innerHeight / 900)); // (larger laptops: everything grows)
-    var t = w >= 980 ? Math.min(150 * uz, 0.18 * innerHeight) : Math.min(0.26 * w, 100);
+    var t = w >= 980 ? Math.min(96 * uz, 0.11 * innerHeight) : Math.min(0.2 * w, 72);
     var md = Math.floor((t * r) / G);
-    md = Math.max(md, w >= 980 ? Math.round(3 * r) : 1);
+    md = Math.max(md, 1);
     d.style.setProperty("--m", md / r + "px");
   </script>
   <canvas class="qr-canvas" aria-hidden="true"></canvas>
@@ -132,7 +132,17 @@ const SOCIAL = [
     <div class="pro-panel">
       <header class="pro-head rv" style="--d: 1.5s">
         <a class="label back-top" href="/notice">BACK</a>
-        <h1>YE ZHANG PORTFOLIO</h1>
+        <div class="name-row">
+          <h1>YE ZHANG PORTFOLIO</h1>
+        <figure class="pro-stage">
+          <div class="qr-slot" data-qr-city data-size={qr.size} data-quiet={QUIET} data-bits={qr.bits} data-state="qr" tabindex="0" role="button" aria-label="QR code city: press Enter to open the code into a city, or fold it back" aria-describedby="qr-hint">
+            <svg class="qr-plan" viewBox={`0 0 ${qr.size} ${qr.size}`} shape-rendering="crispEdges" role="img" aria-label={QR_LABEL}>
+              <path d={plan} />
+            </svg>
+          </div>
+          <p id="qr-hint" class="sr">Arrow keys turn the city; Escape folds it back into the code.</p>
+        </figure>
+        </div>
       </header>
 
       <div class="cap rv" id="cap" aria-live="polite" style="--d: 1.8s">
@@ -223,14 +233,6 @@ const SOCIAL = [
           <button class="label" type="button" aria-expanded="false" aria-controls="contact">CONTACT</button>
         </div>
       </nav>
-    <figure class="pro-stage">
-      <div class="qr-slot" data-qr-city data-size={qr.size} data-quiet={QUIET} data-bits={qr.bits} data-state="qr" tabindex="0" role="button" aria-label="QR code city: press Enter to open the code into a city, or fold it back" aria-describedby="qr-hint">
-        <svg class="qr-plan" viewBox={`0 0 ${qr.size} ${qr.size}`} shape-rendering="crispEdges" role="img" aria-label={QR_LABEL}>
-          <path d={plan} />
-        </svg>
-      </div>
-      <p id="qr-hint" class="sr">Arrow keys turn the city; Escape folds it back into the code.</p>
-    </figure>
   </main>
 </Base>
 
@@ -437,6 +439,10 @@ const SOCIAL = [
     visibility: hidden;
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
   }
+  /* (the name holds still: the city settles on the slot at its end, measured as the code opens) */
+  :global(html.qr-full) .pro-head.rv {
+    transform: none;
+  }
 
   /* ---- Left: the name, the project in front, contact ---- */
   .pro-panel {
@@ -445,7 +451,7 @@ const SOCIAL = [
     display: grid;
     grid-template-rows: auto auto 1fr;
     min-width: 0;
-    padding: 56px 0 calc(var(--slot) + 96px); /* (the city keeps the corner below) */
+    padding: 56px 0 110px; /* (CONTACT keeps the corner below) */
     zoom: var(--uz, 1); /* larger laptops: the words grow with the screen (Base.astro) */
   }
   .contact-k {
@@ -473,19 +479,23 @@ const SOCIAL = [
   .pro-links {
     position: absolute;
     z-index: 2;
-    left: calc(56px + var(--slot) + 36px);
+    left: 56px;
     bottom: 48px;
     width: min(380px, 36vw);
     display: flex;
     flex-direction: column;
   }
+  /* the project in front: set in, in purple, so it reads as a project's name */
   .cap {
+    --project: #7c3aed;
     grid-row: 3;
     align-self: center;
     max-width: 420px;
+    padding-left: 40px;
   }
   .pro .cap-title {
     display: inline-block;
+    color: var(--project);
     font-size: clamp(28px, 2.6vw, 40px);
     line-height: 1.1;
     letter-spacing: 0.01em;
@@ -497,7 +507,8 @@ const SOCIAL = [
     margin-top: 10px !important;
     font-size: 15px;
     letter-spacing: 0.06em;
-    color: #8a8a8a;
+    color: var(--project);
+    opacity: 0.6;
   }
   /* the underline draws across */
   .u {
@@ -746,11 +757,14 @@ const SOCIAL = [
   }
 
   /* ---- Right: where the city settles (the code + quiet zone, square) ---- */
-  /* the city's slot: small, in the bottom-left corner */
+  /* the city's slot: a small emblem at the end of the name */
+  .name-row {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
   .pro-stage {
-    position: absolute;
-    left: 56px;
-    bottom: 48px;
+    flex: none;
     width: var(--slot);
   }
   .qr-slot {
@@ -820,6 +834,7 @@ const SOCIAL = [
       grid-column: 1;
       max-width: none;
       padding-top: 6px;
+      padding-left: 24px;
     }
     .pro-links {
       position: static;
@@ -828,11 +843,8 @@ const SOCIAL = [
       grid-column: 1;
       padding-top: 18px;
     }
-    .pro-stage {
-      position: static;
-      grid-column: 1;
-      grid-row: 1;
-      justify-self: end;
+    .name-row {
+      gap: 16px;
     }
     .pro .contact-row {
       grid-template-columns: 96px minmax(0, 1fr) auto;

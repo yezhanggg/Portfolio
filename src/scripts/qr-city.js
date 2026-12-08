@@ -2,7 +2,7 @@
 // Click it and it opens into a city, drawn in hairlines (after Lucas Marques's Hairline figures,
 // reference/hairline): the streets part, a building grows out of every dark module, its black roof
 // pales to a white plate as the camera tilts down to the corner, and the whole city glides into its
-// place, small, in the bottom-left corner of the page. White plates, pale grey hairlines, no shadow and no colour: the
+// place, a small emblem at the end of the name. White plates, pale grey hairlines, no shadow and no colour: the
 // building under the pointer rises and takes the one dark stroke. Click the city (or press Escape) and it folds back into the code where it
 // stands, flat and scannable in its slot; click that and the city rises again. Once
 // open, the city turns under a drag like the boxes on /notice (or with the arrow keys), all the way
@@ -173,9 +173,9 @@ function setup(slot) {
     const vw = root.clientWidth, vh = innerHeight, wide = vw >= 980;
     // the slot's module (CSS sizes the slot from it)
     const uz = Math.max(1, Math.min(vw / 1440, vh / 900)); // (larger laptops: the city grows too)
-    const target = wide ? Math.min(150 * uz, 0.18 * vh) : Math.min(0.26 * vw, 100);
+    const target = wide ? Math.min(96 * uz, 0.11 * vh) : Math.min(0.2 * vw, 72);
     let md = Math.floor((target * dpr) / G);
-    md = Math.max(md, wide ? Math.round(3 * dpr) : 1);
+    md = Math.max(md, 1);
     root.style.setProperty("--m", `${md / dpr}px`);
     Object.assign(canvas.style, { width: `${vw}px`, height: `${vh}px` });
     const w = Math.round(vw * dpr), h = Math.round(vh * dpr);
@@ -227,7 +227,7 @@ function setup(slot) {
     // Hairline: white plates, pale grey lines, one dark stroke. The lines fade out as the camera
     // comes overhead, and the roofs darken to the code's black, so the plan is the code again.
     const vis = 1 - smooth(70, 88, c.elev); // how much of the line drawing shows
-    const gridA = 0.9 * (1 - smooth(40, 75, c.elev));
+    const gridA = 0; // (simplified: no module grid)
     const roofInk = smooth(52, 86, c.elev); // 0: white plates (the city) .. 1: black (the code)
     const floorA = vis * (1 - smooth(45, 65, c.elev));
     const showF = Math.abs(cy) * S >= 0.35, showS = Math.abs(sy) * S >= 0.35;
@@ -291,17 +291,14 @@ function setup(slot) {
     }
     ctx.fillStyle = "#fff";
     ctx.fill(pave);
-    if (vis > 0.004) {
-      ctx.strokeStyle = ink(HL.lo, vis);
-      ctx.stroke(pave);
-    }
+    // (simplified: the paving is plain white, no lines)
     ctx.globalAlpha = 1;
 
     // Buildings, back to front: each a white block, its roof a plate (black in plan), then its
     // hairlines: the faces' edges and the roof's, none where a landmark's lots meet; the floors in
     // the palest line. The front face is the y side facing the camera, FL-FR (its x = L and x = R
     // ends); the side face the x side.
-    const floorsShow = floorA > 0.004 && (0.84 * S * ce) / dpr >= 4;
+    const floorsShow = false; // (simplified: no floor lines)
     const roofFill = grey(1 - roofInk);
     const box = (L, R, T, B, z0, z1, l) => {
       const zl = S * (z1 - z0) * ce;
