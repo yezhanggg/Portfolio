@@ -56,7 +56,7 @@ export function mount(stage, opts = {}) {
     const r = stage.getBoundingClientRect(), uz = Math.max(1, Math.min(innerWidth / 1440, innerHeight / 900));
     h = r.height;
     // the card in front, as seen: no wider than the column, and short enough for its neighbours
-    const seen = Math.max(160, Math.min(r.width - 24, 470 * uz, 0.6 * h));
+    const seen = Math.max(160, Math.min(r.width - 24, 600 * uz, 0.62 * h));
     const cardW = (seen * (PERSPECTIVE - NEAR)) / PERSPECTIVE;
     cardH = cardW / 1.6;
     rig.style.setProperty("--cw", `${cardW.toFixed(1)}px`);

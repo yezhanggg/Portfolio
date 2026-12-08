@@ -4,7 +4,7 @@
 // hairlines: the streets open, a building grows out of every black module, the roofs pale from the
 // code's black to white plates, and the city settles, small, in the bottom-left corner (src/scripts/qr-city.js).
 // Drag the city to turn it; click it and it folds back into the code where it stands.
-// On the left: the name, contact, and the project in front. On the right: the work, a deck of thick cards
+// On the left: BACK, the name, and the project in front; CONTACT beside the city in the corner. On the right: the work, a deck of thick cards
 // (src/scripts/card-deck.js). Scroll anywhere (or drag, swipe, the arrow keys) to turn it; the card
 // in front plays its project and opens its page under /work (src/pages/work).
 import Base from "../layouts/Base.astro";
@@ -131,8 +131,8 @@ const SOCIAL = [
   <main class="pro">
     <div class="pro-panel">
       <header class="pro-head rv" style="--d: 1.5s">
-        <p class="pro-kicker">YE ZHANG</p>
-        <h1>PORTFOLIO</h1>
+        <a class="label back-top" href="/notice">BACK</a>
+        <h1>YE ZHANG PORTFOLIO</h1>
       </header>
 
       <div class="cap rv" id="cap" aria-live="polite" style="--d: 1.8s">
@@ -140,39 +140,6 @@ const SOCIAL = [
         <p class="cap-year">{FIRST.year}</p>
       </div>
 
-      <nav class="pro-links rv" aria-label="Contact" style="--d: 2s">
-        <div class="contact-wrap" id="contact" inert>
-          <ul class="contact">
-            <li>
-              <button class="contact-row" type="button" data-copy={EMAIL}>
-                <span class="contact-k">EMAIL</span>
-                <span class="contact-v"><span class="u">{EMAIL}</span></span>
-                <span class="contact-say" aria-live="polite">COPY</span>
-              </button>
-            </li>
-            {
-              SOCIAL.map((x) => (
-                <li>
-                  <a class="contact-row" href={x.href} target="_blank" rel="noopener">
-                    <span class="contact-k">{x.label}</span>
-                    <span class="contact-v">
-                      <span class="u">{x.value}</span>
-                    </span>
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M4.5 11.5l7-7M6 4.5h5.5V10" />
-                    </svg>
-                    <span class="sr"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-        <div class="pro-links-row">
-          <button class="label" type="button" aria-expanded="false" aria-controls="contact">CONTACT</button>
-          <a class="label" href="/notice">BACK</a>
-        </div>
-      </nav>
     </div>
 
     <section class="deck rv" data-deck aria-label="Selected work" style="--d: 1.65s">
@@ -224,6 +191,38 @@ const SOCIAL = [
       </ol>
     </section>
 
+    <nav class="pro-links rv" aria-label="Contact" style="--d: 2s">
+        <div class="contact-wrap" id="contact" inert>
+          <ul class="contact">
+            <li>
+              <button class="contact-row" type="button" data-copy={EMAIL}>
+                <span class="contact-k">EMAIL</span>
+                <span class="contact-v"><span class="u">{EMAIL}</span></span>
+                <span class="contact-say" aria-live="polite">COPY</span>
+              </button>
+            </li>
+            {
+              SOCIAL.map((x) => (
+                <li>
+                  <a class="contact-row" href={x.href} target="_blank" rel="noopener">
+                    <span class="contact-k">{x.label}</span>
+                    <span class="contact-v">
+                      <span class="u">{x.value}</span>
+                    </span>
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 11.5l7-7M6 4.5h5.5V10" />
+                    </svg>
+                    <span class="sr"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="pro-links-row">
+          <button class="label" type="button" aria-expanded="false" aria-controls="contact">CONTACT</button>
+        </div>
+      </nav>
     <figure class="pro-stage">
       <div class="qr-slot" data-qr-city data-size={qr.size} data-quiet={QUIET} data-bits={qr.bits} data-state="qr" tabindex="0" role="button" aria-label="QR code city: press Enter to open the code into a city, or fold it back" aria-describedby="qr-hint">
         <svg class="qr-plan" viewBox={`0 0 ${qr.size} ${qr.size}`} shape-rendering="crispEdges" role="img" aria-label={QR_LABEL}>
@@ -347,11 +346,11 @@ const SOCIAL = [
     box-sizing: border-box;
     height: 100dvh;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(46vw, 640px);
+    grid-template-columns: minmax(0, 1fr) min(54vw, 780px);
     column-gap: 40px;
     max-width: calc(1600px * var(--uz, 1));
     margin: 0 auto;
-    padding: 0 56px;
+    padding: 0 max(56px, 6vw) 0 56px; /* (the deck a little in from the right) */
     overflow: hidden;
     font-family: "dinneuzeitgroteskltw01-_812426", sans-serif;
     color: #000;
@@ -455,22 +454,30 @@ const SOCIAL = [
     color: #767676;
   }
   /* the name and PORTFOLIO: one face, one size */
-  .pro .pro-kicker,
   .pro h1 {
-    font-size: clamp(26px, 2.4vw, 38px);
+    font-size: clamp(24px, 2.2vw, 34px);
     line-height: 1.08;
     letter-spacing: 0.06em;
-    color: #000;
+    white-space: nowrap;
+  }
+  .pro .back-top {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
   }
   .pro-head {
     grid-row: 1;
   }
+  /* CONTACT, beside the city in the corner; its list unfolds upwards */
   .pro-links {
-    grid-row: 2;
+    position: absolute;
+    z-index: 2;
+    left: calc(56px + var(--slot) + 36px);
+    bottom: 48px;
+    width: min(380px, 36vw);
     display: flex;
-    flex-direction: column-reverse; /* (the list unfolds downwards, under CONTACT) */
-    max-width: 420px;
-    margin-top: 28px;
+    flex-direction: column;
   }
   .cap {
     grid-row: 3;
@@ -563,8 +570,8 @@ const SOCIAL = [
   .contact li:first-child {
     border-top: 1px solid #e5e5e5;
   }
-  .contact li:first-child {
-    margin-top: 18px;
+  .contact li:last-child {
+    margin-bottom: 18px;
   }
   .open .contact li {
     opacity: 1;
@@ -795,9 +802,11 @@ const SOCIAL = [
       grid-column: 1;
       align-self: center;
     }
-    .pro .pro-kicker,
     .pro h1 {
-      font-size: clamp(22px, 6.4vw, 30px);
+      font-size: clamp(18px, 5.2vw, 26px);
+    }
+    .pro .back-top {
+      margin-bottom: 10px;
     }
     .deck {
       grid-column: 1;
@@ -813,20 +822,17 @@ const SOCIAL = [
       padding-top: 6px;
     }
     .pro-links {
+      position: static;
+      width: auto;
       grid-row: 4;
       grid-column: 1;
       padding-top: 18px;
-      max-width: none;
     }
     .pro-stage {
       position: static;
       grid-column: 1;
       grid-row: 1;
       justify-self: end;
-    }
-    .pro-links {
-      flex-direction: column;
-      margin-top: 0;
     }
     .pro .contact-row {
       grid-template-columns: 96px minmax(0, 1fr) auto;
