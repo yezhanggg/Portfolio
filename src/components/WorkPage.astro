@@ -3,6 +3,7 @@
 // screen, one slide at a time (scroll, ↓ ↑, Space, J K, Home End; F for full screen):
 //   the product, running, with its name and one line; what it does, in one sentence; each feature
 //   over its own recording or screen, a headline and a sentence; the numbers; the specs; the next.
+// Each recording or screen is shown whole, framed, on the right half of the screen; the words on the left.
 // One typeface, two or three sizes, no labels. The button to the live tool is always in the top
 // right; a way back appears when the pointer moves. Past the last slide, the scroll carries on into
 // the next project.
@@ -44,7 +45,7 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
 
     <main class="dk-main">
       {/* ---- the product, running: its name and one line ---- */}
-      <section class:list={["sl", "sl-hero", "dark", { gallery: hero.page }]} aria-label={p.title}>
+      <section class:list={["sl", "sl-hero", hero.page ? "dark gallery" : "light"]} aria-label={p.title}>
         <div class="sl-in">
           {
             hero.page ? (
@@ -52,15 +53,14 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
                 <LayeredPage n={hero.page} page={pageOf(hero.page)} dir={p.pages.dir} alt={hero.alt} priority />
               </div>
             ) : (
-              <div class="bleed">
+              <div class="wkf">
                 {hero.video ? (
-                  <video class="bleed-media" muted loop playsinline preload="auto" poster={hero.video.poster} aria-label={hero.video.alt || ""} data-deck-video>
+                  <video class="wkf-media" muted loop playsinline preload="auto" poster={hero.video.poster} aria-label={hero.video.alt || ""} data-deck-video>
                     <source src={hero.video.src} type="video/mp4" />
                   </video>
                 ) : (
-                  <img class="bleed-media drift" src={first(heroImage)} srcset={set(heroImage)} sizes="100vw" alt={heroImage.alt || ""} fetchpriority="high" decoding="async" />
+                  <img class="wkf-media drift" src={first(heroImage)} srcset={set(heroImage)} sizes="100vw" alt={heroImage.alt || ""} fetchpriority="high" decoding="async" />
                 )}
-                <div class="scrim" />
               </div>
             )
           }
@@ -122,7 +122,7 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
             );
           const kind = kindOf(f);
           return (
-            <section class:list={["sl", `is-${kind}`, kind === "paper" ? "light" : "dark", { gallery: kind === "page" }]} aria-label={f.title || `Page ${f.page}`}>
+            <section class:list={["sl", `is-${kind}`, kind === "page" ? "dark gallery" : "light"]} aria-label={f.title || `Page ${f.page}`}>
               <div class="sl-in">
                 {kind === "page" && (
                   <div class="pg-fit" style={`--ratio: ${pageOf(f.page).ratio}`}>
@@ -135,15 +135,14 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
                   </div>
                 )}
                 {(kind === "video" || kind === "screen") && (
-                  <div class="bleed">
+                  <div class="wkf">
                     {kind === "video" ? (
-                      <video class="bleed-media" muted loop playsinline preload="none" poster={f.video.poster} aria-label={f.video.alt || ""} data-deck-video>
+                      <video class="wkf-media" muted loop playsinline preload="none" poster={f.video.poster} aria-label={f.video.alt || ""} data-deck-video>
                         <source src={f.video.src} type="video/mp4" />
                       </video>
                     ) : (
-                      <img class="bleed-media drift" src={first(f.image)} srcset={set(f.image)} sizes="100vw" alt={f.image.alt || ""} loading="lazy" decoding="async" />
+                      <img class="wkf-media drift" src={first(f.image)} srcset={set(f.image)} sizes="100vw" alt={f.image.alt || ""} loading="lazy" decoding="async" />
                     )}
-                    <div class="scrim" />
                   </div>
                 )}
                 {!only && f.title && (
@@ -223,13 +222,12 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
       }
 
       {/* ---- next: the next project; scrolling on goes there ---- */}
-      <section class="sl sl-next dark" aria-labelledby="nx">
+      <section class="sl sl-next light" aria-labelledby="nx">
         <div class="sl-in">
           {
             nextHero && (
-              <a class="bleed" href={p.next.href} tabindex="-1" aria-hidden="true">
-                <img class="bleed-media drift" src={`${nextHero}-1600.webp`} srcset={`${nextHero}-1600.webp 1600w, ${nextHero}-2400.webp 2400w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
-                <div class="scrim strong" />
+              <a class="wkf" href={p.next.href} tabindex="-1" aria-hidden="true">
+                <img class="wkf-media drift" src={`${nextHero}-1600.webp`} srcset={`${nextHero}-1600.webp 1600w, ${nextHero}-2400.webp 2400w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
               </a>
             )
           }
@@ -506,62 +504,60 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
   /* ---- The sizes ---- */
   .big {
     display: block;
-    font-size: clamp(56px, min(8.6vw, 14svh), 156px);
+    font-size: clamp(40px, min(4.8vw, 9svh), 92px);
     line-height: 0.95;
     letter-spacing: 0.005em;
   }
   .head {
-    font-size: clamp(40px, min(5vw, 8.5svh), 92px);
+    font-size: clamp(30px, min(3.2vw, 6svh), 60px);
     line-height: 1.02;
     letter-spacing: 0.005em;
   }
   .line {
     max-width: 640px;
     margin-top: 18px !important;
-    font-size: clamp(17px, min(1.45vw, 2.6svh), 24px);
-    line-height: 1.45;
-    color: rgba(255, 255, 255, 0.85);
-  }
-  .light .line,
-  .sl-say .line {
+    font-size: clamp(16px, min(1.25vw, 2.3svh), 21px);
+    line-height: 1.5;
     color: #555;
   }
   .line.soft {
     margin: 0 0 14px !important;
-    color: rgba(255, 255, 255, 0.6);
+    color: #8a8a8a;
   }
 
-  /* ---- The work, edge to edge, under a soft shade where the words are ---- */
-  .bleed {
+  /* ---- The work, whole, in a frame on the right; the words on the left ---- */
+  .dk {
+    --fw: min(58vw, calc((100svh - 200px) * 1.6)); /* the frame's width */
+  }
+  .wkf {
     position: absolute;
-    inset: 0;
+    right: var(--padx);
+    top: 50%;
+    width: var(--fw);
     display: block;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #f2f2f3;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 44px 90px -46px rgba(0, 0, 0, 0.42);
+    transform: translateY(-50%);
   }
-  .bleed-media {
-    position: absolute;
-    inset: 0;
+  .wkf-media {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-  }
-  .scrim {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(120% 80% at 0% 100%, rgba(8, 8, 10, 0.66) 0%, rgba(8, 8, 10, 0.3) 38%, rgba(8, 8, 10, 0) 70%),
-      linear-gradient(to top, rgba(8, 8, 10, 0.55) 0%, rgba(8, 8, 10, 0.16) 34%, rgba(8, 8, 10, 0) 60%);
-    pointer-events: none;
-  }
-  .scrim.strong {
-    background: linear-gradient(to top, rgba(8, 8, 10, 0.82) 0%, rgba(8, 8, 10, 0.5) 45%, rgba(8, 8, 10, 0.25) 100%);
+    height: auto;
+    max-height: calc(100svh - 160px);
+    object-fit: contain;
   }
   .words {
     position: absolute;
     left: var(--padx);
-    right: var(--padx);
-    bottom: clamp(48px, 9svh, 96px);
-    max-width: 1000px;
+    top: 50%;
+    width: calc(100vw - var(--fw) - 3 * var(--padx));
+    max-width: 560px;
+    transform: translateY(-50%);
+  }
+  .gallery .words {
+    display: none;
   }
 
   /* ---- A page of the portfolio, as large as the screen allows ---- */
@@ -579,10 +575,10 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
   /* ---- A figure on white, whole, its words beneath ---- */
   .paper-fit {
     position: absolute;
-    left: var(--padx);
     right: var(--padx);
-    top: 80px;
-    bottom: 240px;
+    width: var(--fw);
+    top: 90px;
+    bottom: 90px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -741,16 +737,16 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
       transform: none;
       transition: transform 1s var(--expo) calc(var(--wb, 0ms) + var(--wi) * var(--ws, 40ms));
     }
-    :global(html.js) .bleed-media {
-      transform: scale(1.06);
+    :global(html.js) .wkf-media {
+      transform: scale(1.04);
       opacity: 0;
     }
-    :global(html.js) .in .bleed-media {
+    :global(html.js) .in .wkf-media {
       transform: none;
       opacity: 1;
       transition: opacity 0.9s ease, transform 2.2s var(--expo);
     }
-    :global(html.js) .in .bleed-media.drift {
+    :global(html.js) .in .wkf-media.drift {
       animation: drift 22s ease-in-out 2.2s infinite alternate;
     }
     :global(html.js) .paper-fit img {
@@ -812,13 +808,13 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
       padding: 72px 0 48px;
       box-sizing: border-box;
     }
-    .bleed {
+    .wkf {
       position: relative;
-      inset: auto;
-      aspect-ratio: 16 / 10;
-    }
-    .scrim {
-      display: none;
+      right: auto;
+      top: auto;
+      width: auto;
+      margin: 0 var(--padx);
+      transform: none;
     }
     .pg-fit,
     .paper-fit {
@@ -834,8 +830,10 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     .words {
       position: relative;
       left: auto;
-      right: auto;
-      bottom: auto;
+      top: auto;
+      width: auto;
+      max-width: none;
+      transform: none;
       margin: 28px var(--padx) 0;
     }
     .big {

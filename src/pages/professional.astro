@@ -105,9 +105,16 @@ const firstPose = (i) => transform(pose(wrap(i), 193.5, 900));
 const MID = [-0.73, 0, 0.73]; // the card's thickness: three plates between its two faces (px)
 // CONTACT opens these. The email copies on a click; the rest open in a new tab.
 const SOCIAL = [
-  { label: "LINKEDIN", value: "Ye Zhang", href: "https://www.linkedin.com/in/ye-zhang-738bab258" },
-  { label: "INSTAGRAM", value: "@ye_zhangy", href: "https://instagram.com/ye_zhangy" },
+  { icon: "linkedin", value: "LinkedIn", href: "https://www.linkedin.com/in/ye-zhang-738bab258" },
+  { icon: "github", value: "GitHub", href: "https://github.com/yezhanggg" },
 ];
+// The icons: hairline strokes on a 16 grid (GitHub's mark is its own, filled).
+const ICON = {
+  back: '<path d="M13 8H3.5M7.5 4L3.5 8l4 4" />',
+  email: '<rect x="2" y="3.5" width="12" height="9" rx="1.6" /><path d="M2.6 4.6L8 8.8l5.4-4.2" />',
+  linkedin: '<rect x="2" y="2" width="12" height="12" rx="2.2" /><path d="M5.2 7.2V11M5.2 5v.01M8 11V7.2M8 9c0-1.1.7-1.8 1.6-1.8s1.4.6 1.4 1.6V11" />',
+  github: '<path class="fill" d="M8 1.2a6.8 6.8 0 0 0-2.15 13.25c.34.06.47-.15.47-.33v-1.16c-1.9.41-2.3-.92-2.3-.92-.31-.79-.76-1-.76-1-.62-.43.05-.42.05-.42.69.05 1.05.71 1.05.71.61 1.04 1.6.74 1.99.57.06-.44.24-.74.43-.91-1.51-.17-3.1-.76-3.1-3.37 0-.74.27-1.35.7-1.83-.07-.17-.3-.86.07-1.8 0 0 .57-.18 1.87.7a6.5 6.5 0 0 1 3.4 0c1.3-.88 1.87-.7 1.87-.7.37.94.14 1.63.07 1.8.44.48.7 1.09.7 1.83 0 2.62-1.6 3.2-3.11 3.36.24.21.46.63.46 1.27v1.88c0 .18.12.4.47.33A6.8 6.8 0 0 0 8 1.2z" />',
+};
 ---
 
 <Base title="PORTFOLIO | YE ZHANG" description="Selected work by Ye Zhang.">
@@ -131,7 +138,7 @@ const SOCIAL = [
   <main class="pro">
     <div class="pro-panel">
       <header class="pro-head rv" style="--d: 1.5s">
-        <a class="label back-top" href="/notice">BACK</a>
+        <a class="icon back-top" href="/notice" aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden="true" set:html={ICON.back} /></a>
         <div class="name-row">
           <h1>YE ZHANG PORTFOLIO</h1>
         <figure class="pro-stage">
@@ -202,37 +209,21 @@ const SOCIAL = [
     </section>
 
     <nav class="pro-links rv" aria-label="Contact" style="--d: 2s">
-        <div class="contact-wrap" id="contact" inert>
-          <ul class="contact">
-            <li>
-              <button class="contact-row" type="button" data-copy={EMAIL}>
-                <span class="contact-k">EMAIL</span>
-                <span class="contact-v"><span class="u">{EMAIL}</span></span>
-                <span class="contact-say" aria-live="polite">COPY</span>
-              </button>
-            </li>
-            {
-              SOCIAL.map((x) => (
-                <li>
-                  <a class="contact-row" href={x.href} target="_blank" rel="noopener">
-                    <span class="contact-k">{x.label}</span>
-                    <span class="contact-v">
-                      <span class="u">{x.value}</span>
-                    </span>
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M4.5 11.5l7-7M6 4.5h5.5V10" />
-                    </svg>
-                    <span class="sr"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-        <div class="pro-links-row">
-          <button class="label" type="button" aria-expanded="false" aria-controls="contact">CONTACT</button>
-        </div>
-      </nav>
+      <button class="pill" type="button" data-copy={EMAIL} aria-label={`Email ${EMAIL}: copy the address`}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" set:html={ICON.email} />
+        <span class="pill-v"><span class="pill-t" data-say>{EMAIL}</span></span>
+      </button>
+      {
+        SOCIAL.map((x) => (
+          <a class="pill" href={x.href} target="_blank" rel="noopener" aria-label={`${x.value} (opens in a new tab)`}>
+            <svg viewBox="0 0 16 16" aria-hidden="true" set:html={ICON[x.icon]} />
+            <span class="pill-v">
+              <span class="pill-t">{x.value}</span>
+            </span>
+          </a>
+        ))
+      }
+    </nav>
   </main>
 </Base>
 
@@ -294,20 +285,12 @@ const SOCIAL = [
     else if (e.key === "Enter") (remember(deck.active()), (location.href = cards[deck.active()].href));
   });
 
-  // ---- CONTACT: opens the list; the email copies on a click ------------------------------------
-  const toggle = document.querySelector<HTMLButtonElement>("[aria-controls='contact']");
-  const list = document.getElementById("contact")!;
-  toggle?.addEventListener("click", () => {
-    const open = toggle.getAttribute("aria-expanded") !== "true";
-    toggle.setAttribute("aria-expanded", String(open));
-    list.classList.toggle("open", open); // (CSS unfolds it and brings the lines in one by one)
-    list.inert = !open;
-  });
+  // ---- CONTACT: the email copies on a click -----------------------------------------------------
   document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
-    const say = b.querySelector(".contact-say")!;
+    const say = b.querySelector<HTMLElement>("[data-say]")!;
+    const text = b.dataset.copy!;
     let t = 0;
     b.addEventListener("click", async () => {
-      const text = b.dataset.copy!;
       let ok = false;
       try {
         await navigator.clipboard.writeText(text);
@@ -320,10 +303,10 @@ const SOCIAL = [
         ok = document.execCommand("copy");
         ta.remove();
       }
-      say.textContent = ok ? "COPIED" : "PRESS ⌘C";
-      b.classList.toggle("copied", ok);
+      say.textContent = ok ? "Copied" : "Press ⌘C";
+      b.classList.add("open");
       clearTimeout(t);
-      t = window.setTimeout(() => ((say.textContent = "COPY"), b.classList.remove("copied")), 1800);
+      t = window.setTimeout(() => ((say.textContent = text), b.classList.remove("open")), 1600);
     });
   });
 </script>
@@ -454,23 +437,12 @@ const SOCIAL = [
     padding: 56px 0 110px; /* (CONTACT keeps the corner below) */
     zoom: var(--uz, 1); /* larger laptops: the words grow with the screen (Base.astro) */
   }
-  .contact-k {
-    font-size: 12px;
-    letter-spacing: 0.3em;
-    color: #767676;
-  }
   /* the name and PORTFOLIO: one face, one size */
   .pro h1 {
     font-size: clamp(24px, 2.2vw, 34px);
     line-height: 1.08;
     letter-spacing: 0.06em;
     white-space: nowrap;
-  }
-  .pro .back-top {
-    display: inline-block;
-    margin-bottom: 18px;
-    font-size: 12px;
-    letter-spacing: 0.2em;
   }
   .pro-head {
     grid-row: 1;
@@ -517,127 +489,95 @@ const SOCIAL = [
     transition: background-size 0.35s var(--ease);
   }
   .cap-title:hover .u,
-  .cap-title:focus-visible .u,
-  .contact-row:hover .u,
-  .contact-row:focus-visible .u {
+  .cap-title:focus-visible .u {
     background-size: 100% 1px;
   }
 
-  /* Contact and BACK, at the foot; the list unfolds upwards, its lines one after another. */
-  .pro-links-row {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 44px;
-    row-gap: 14px;
-    font-size: 14px;
-    letter-spacing: 0.16em;
-  }
+  /* ---- The icons: BACK, and the three ways to reach Ye; each opens out to its words ---- */
   .pro a {
     color: inherit;
     text-decoration: none;
   }
   .pro button {
-    padding: 0;
-    border: 0;
-    background: none;
     font: inherit;
-    letter-spacing: inherit;
     color: inherit;
     cursor: pointer;
   }
-  .label {
-    text-decoration: underline 1px transparent;
-    text-underline-offset: 5px;
-    transition: text-decoration-color 0.3s ease;
-  }
-  .pro .label:hover,
-  .pro .label:focus-visible,
-  .label[aria-expanded="true"] {
-    text-decoration-color: currentColor;
-    outline: none;
-  }
-  .contact-wrap {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.6s var(--ease) 0.12s;
-  }
-  .contact-wrap.open {
-    grid-template-rows: 1fr;
-    transition-delay: 0s;
-  }
-  .contact {
-    min-height: 0;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .contact li {
-    border-bottom: 1px solid #e5e5e5;
-    opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 0.3s ease, transform 0.45s var(--ease);
-  }
-  .contact li:first-child {
-    border-top: 1px solid #e5e5e5;
-  }
-  .contact li:last-child {
-    margin-bottom: 18px;
-  }
-  .open .contact li {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.5s ease, transform 0.7s var(--ease);
-  }
-  .open .contact li:nth-child(1) {
-    transition-delay: 0.1s;
-  }
-  .open .contact li:nth-child(2) {
-    transition-delay: 0.17s;
-  }
-  .open .contact li:nth-child(3) {
-    transition-delay: 0.24s;
-  }
-  .pro .contact-row {
-    display: grid;
-    grid-template-columns: 112px minmax(0, 1fr) auto;
+  .icon,
+  .pill {
+    display: inline-flex;
     align-items: center;
-    width: 100%;
-    padding: 13px 0;
-    text-align: left;
+    justify-content: center;
+    height: 40px;
+    min-width: 40px;
+    box-sizing: border-box;
+    padding: 0 11px;
+    border: 1px solid #e2e2e2;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
   }
-  .contact-row:focus-visible {
-    outline: none;
-  }
-  .contact-v {
-    font-size: 16px;
-    letter-spacing: 0.02em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .contact-say {
-    font: 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
-    letter-spacing: 0.1em;
-    color: #9a9a9a;
-    transition: color 0.2s ease;
-  }
-  .contact-row:hover .contact-say,
-  .copied .contact-say {
-    color: #000;
-  }
-  .contact-row svg {
-    width: 14px;
-    height: 14px;
+  .icon svg,
+  .pill svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.4;
-    color: #9a9a9a;
-    transition: color 0.2s ease, transform 0.3s var(--ease);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .contact-row:hover svg {
-    color: #000;
-    transform: translate(2px, -2px);
+  .pill svg :global(.fill) {
+    fill: currentColor;
+    stroke: none;
+  }
+  .icon:hover,
+  .icon:focus-visible,
+  .pill:hover,
+  .pill:focus-visible,
+  .pill.open {
+    border-color: #111;
+    outline: none;
+  }
+  .icon:hover svg {
+    transform: translateX(-2px);
+    transition: transform 0.3s var(--ease);
+  }
+  .pill-v {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 0.45s var(--ease);
+  }
+  .pill-t {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transition: opacity 0.25s ease, padding 0.45s var(--ease);
+  }
+  .pill:hover .pill-v,
+  .pill:focus-visible .pill-v,
+  .pill.open .pill-v {
+    grid-template-columns: 1fr;
+  }
+  .pill:hover .pill-t,
+  .pill:focus-visible .pill-t,
+  .pill.open .pill-t {
+    opacity: 1;
+    padding: 0 6px 0 10px;
+    transition: opacity 0.35s ease 0.1s, padding 0.45s var(--ease);
+  }
+  .pro .back-top {
+    margin-bottom: 22px;
+  }
+  .pro-links {
+    gap: 10px;
+    flex-direction: row !important;
+    align-items: center;
   }
 
   /* ---- Middle: the deck of thick cards (placed by card-deck.js) ---- */
@@ -846,8 +786,5 @@ const SOCIAL = [
     .name-row {
       gap: 16px;
     }
-    .pro .contact-row {
-      grid-template-columns: 96px minmax(0, 1fr) auto;
     }
-  }
 </style>
