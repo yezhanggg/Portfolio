@@ -1,0 +1,88 @@
+---
+// Predicting Eviction Risk: Ye's MUSA 5080 final (Public Policy Analytics, Penn, Fall 2025), a team
+// of two. Ye did the census variables, the exploratory maps and the error analysis; the partner the
+// data pipeline and the models. Figures redrawn at print size from the project's own code
+// (public/media/work/eviction-risk). No link out: there is no live site, and the repo is the
+// partner's.
+import WorkPage from "../../components/WorkPage.astro";
+
+const M = "/media/work/eviction-risk";
+const fig = (n, alt) => ({ src: `${M}/e${n}`, w: ["1200", "2400"], alt });
+
+const p = {
+  title: "Predicting Eviction Risk",
+  year: "2025",
+  accent: "#c2272d",
+  tagline: ["Where will eviction filings rise next month?", "A model for Philadelphia, tract by tract."],
+  summary: "Predicting Eviction Risk: a model of monthly eviction filings for every census tract in Philadelphia, with spatial analysis by Ye Zhang.",
+  hero: { image: { src: `${M}/hero`, w: ["1600", "2400"], alt: "Philadelphia's eviction hot spots and cold spots in 2023, from Local Moran's I." } },
+  cards: [{ src: `${M}/hero`, w: ["1600", "2400"], alt: "Philadelphia's eviction hot spots, mapped." }],
+  answer:
+    "A model that predicts each month's eviction filings for every census tract in Philadelphia, so rental assistance and outreach can reach a neighborhood before filings spike, not after.",
+  features: [
+    {
+      title: "Four years of filings",
+      text: "Monthly filings from 2020 to 2023: near zero under the COVID moratorium, then climbing back past 1,000 a month.",
+      frame: "paper",
+      image: fig(1, "A bar chart of monthly eviction filings in Philadelphia, January 2020 to December 2023."),
+    },
+    {
+      title: "The same tracts, every year",
+      text: "Filings by census tract for each year: the same North and West Philadelphia tracts stay high.",
+      frame: "paper",
+      image: fig(2, "Four maps of eviction filings by census tract, 2020, 2021, 2022 and 2023."),
+    },
+    {
+      title: "Hot spots",
+      text: "Local Moran's I finds clusters of high filings surrounded by high filings: 23 hot-spot tracts in 2023.",
+      frame: "paper",
+      image: fig(3, "Philadelphia's tracts by cluster type in 2023: hot spots, cold spots and outliers, from Local Moran's I."),
+    },
+    {
+      title: "Filings against income",
+      text: "A bivariate map: orange tracts have both many filings and low incomes.",
+      frame: "paper",
+      image: fig(4, "A bivariate map of eviction filings against median household income by tract, with its 3 by 3 legend."),
+    },
+    {
+      title: "Where the shops are",
+      text: "A kernel density of 11,161 shops and offices from OpenStreetMap, one of the model's features.",
+      frame: "paper",
+      image: fig(6, "A kernel density surface of commercial and office points across Philadelphia, brightest in Center City."),
+    },
+    {
+      title: "Predicted against observed",
+      text: "A negative binomial model, tested with 10-fold cross-validation, is off by about 1.5 filings per tract a month.",
+      frame: "wide",
+      image: fig(7, "Scatter plots of observed against predicted filings during the moratorium, in normal times and after it."),
+    },
+    {
+      title: "Where it misses",
+      text: "The mean absolute error by tract: the model underpredicts the tracts with the most filings.",
+      frame: "paper",
+      image: fig(8, "A map of the model's mean absolute error by census tract."),
+    },
+    {
+      title: "Who it misses",
+      text: "Errors run larger in lower-income, Black, renter and rent-burdened tracts, so any use needs human review and regular audits.",
+      frame: "wide",
+      image: fig(9, "Four scatter plots of tract error against median income, percent Black, percent renter and percent rent burdened."),
+    },
+  ],
+  numbers: [
+    ["1.548", "filings per tract a month: the cross-validated mean absolute error, against an average of 2.27"],
+    ["0.355", "cross-validated R², the best of four models on error"],
+    ["23", "eviction hot-spot tracts in 2023, of 408"],
+    ["1,768", "filings in August 2022, the peak after the pandemic"],
+  ],
+  meta: [
+    ["ROLE", "Team of two: the census variables, the exploratory and hot-spot maps, the error analysis and the report"],
+    ["MADE FOR", "MUSA 5080 Public Policy Analytics, University of Pennsylvania, Fall 2025"],
+    ["METHODS", "Local Moran's I, bivariate mapping, kernel density, Poisson and negative binomial regression, 10-fold cross-validation, error audits by demographics"],
+    ["BUILT WITH", "R"],
+  ],
+  sources: ["Eviction Lab", "U.S. Census Bureau, ACS 2023", "Dewey RentalHub listings", "BLS wages, CPI and unemployment", "OpenStreetMap"],
+};
+---
+
+<WorkPage p={p} />

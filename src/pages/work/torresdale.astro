@@ -1,0 +1,86 @@
+---
+// Torresdale: the economics chapter of a neighborhood plan, Ye's CPLN 6000 Planning Studio I at Penn
+// (Spring 2026). A team of seven; the base map and the economics analysis (R) were Ye's. Figures
+// exported from the studio files (public/media/work/torresdale). No link out.
+import WorkPage from "../../components/WorkPage.astro";
+
+const M = "/media/work/torresdale";
+const fig = (n, alt) => ({ src: `${M}/t${n}`, w: ["1200", "2400"], alt });
+
+const p = {
+  title: "Torresdale",
+  year: "2026",
+  accent: "#1f5f6b",
+  tagline: ["A neighborhood plan for Far Northeast Philadelphia:", "its incomes, its jobs and its main streets."],
+  summary: "Torresdale: the economics of a neighborhood plan for Upper Holmesburg–Torresdale in Philadelphia, with maps and charts by Ye Zhang.",
+  hero: { image: { src: `${M}/hero`, w: ["1600", "2400"], alt: "A map of Upper Holmesburg–Torresdale on the Delaware River: buildings, parks, schools, roads and I-95." } },
+  cards: [{ src: `${M}/hero`, w: ["1600", "2400"], alt: "Upper Holmesburg–Torresdale, mapped." }],
+  answer:
+    "Upper Holmesburg–Torresdale earns more than the city on average, but not everywhere, and most of its workers leave each morning. Its main streets serve local, daytime errands, and one of them, Torresdale Avenue, has doubled its foot traffic since 2017.",
+  features: [
+    {
+      title: "The place",
+      text: "Four census tracts in Far Northeast Philadelphia, between I-95 and the Delaware River.",
+      frame: "paper",
+      image: fig(1, "The study area: buildings, parks, schools, roads and the riverfront of Torresdale, with I-95 through it and an inset of Philadelphia."),
+    },
+    {
+      title: "Uneven tracts",
+      text: "One tract lags the rest: 24.8% of its people live in poverty, about three times its neighbors.",
+      frame: "paper",
+      image: fig(2, "Four maps of the tracts from the 2024 ACS: median household income, poverty, child poverty and population density."),
+    },
+    {
+      title: "Incomes moved up",
+      text: "From 2014 to 2024 the share of households earning $125,000 or more rose from 9.9% to 22.1%.",
+      frame: "paper",
+      image: fig(3, "A bar chart of households by income bracket, 2014 against 2024."),
+    },
+    {
+      title: "Most workers leave",
+      text: "5,517 residents work outside the area and 3,739 people come in to work: a net outflow of 1,778 workers a day.",
+      frame: "paper",
+      image: fig(4, "An inflow and outflow diagram over the four tracts: 3,739 in, 5,517 out, 159 who live and work there."),
+    },
+    {
+      title: "Where they go",
+      text: "Philadelphia's tracts shaded by how many residents work there: Center City, and a cluster just to the north.",
+      frame: "paper",
+      image: fig(5, "Philadelphia's census tracts shaded by the number of Torresdale residents working in each, the top five labelled."),
+    },
+    {
+      title: "A local trade area",
+      text: "Where the main streets' visitors live, from phone location data: most within about two miles.",
+      frame: "paper",
+      image: fig(7, "The home areas of visitors to Torresdale's corridors, shaded by visits, with rings at one and two miles."),
+    },
+    {
+      title: "A weekday, daytime place",
+      text: "Visits by hour and day: busy from 7 in the morning to 5 in the evening on weekdays, quiet at night and on Sundays.",
+      frame: "wide",
+      image: fig(8, "A heatmap of visits by hour of the day and day of the week."),
+    },
+    {
+      title: "Torresdale Avenue leads",
+      text: "Foot traffic by corridor, indexed to 2017: Torresdale Avenue more than doubles, while State Road stays below where it started.",
+      frame: "paper",
+      image: fig(9, "A line chart of foot traffic on five corridors from 2017 to 2025, indexed to 2017."),
+    },
+  ],
+  numbers: [
+    ["13.5%", "of people in poverty, against 21.4% in the city; one tract is at 24.8%"],
+    ["$67,466", "average median household income, against $61,953 in the city"],
+    ["1,778", "more workers leave the area each day than come in"],
+    ["2×", "Torresdale Avenue's foot traffic in 2025, against 2017"],
+  ],
+  meta: [
+    ["ROLE", "One of seven on the plan: the study-area map and the economics chapter, from the analysis to the charts"],
+    ["MADE FOR", "CPLN 6000 Planning Studio I, University of Pennsylvania, Spring 2026"],
+    ["METHODS", "ACS tract analysis (2014, 2024), LEHD commute flows (OnTheMap, LODES), foot-traffic and trade-area analysis, corridor growth indexes"],
+    ["BUILT WITH", "R (sf, tigris, ggplot2), ArcGIS Pro, Photoshop"],
+  ],
+  sources: ["U.S. Census Bureau, American Community Survey", "LEHD OnTheMap and LODES", "SafeGraph foot traffic and spending"],
+};
+---
+
+<WorkPage p={p} />

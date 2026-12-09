@@ -23,7 +23,6 @@ const p = {
   ],
   links: [
     { label: "OPEN THE TOOL", href: "https://pa-adu.vercel.app" },
-    { label: "SLIDES", href: "https://pa-adu.vercel.app/#/slides" },
     { label: "METHOD AND NOTEBOOKS", href: "https://pa-adu.vercel.app/#/method" },
     { label: "CODE", href: "https://github.com/yezhanggg/YZ-MUSA-FINAL" },
   ],
@@ -45,7 +44,8 @@ const p = {
     {
       title: "Does it fit?",
       text: "Setbacks come off the lot and buildings come out. The largest rectangle left is the room for the unit: the biggest backyard home the yard can take, and where it goes.",
-      image: big("slides", "The talk's title slide: 305 Alice St, Pittsburgh, with the lot line in white, the house in yellow and the room for the unit in violet."),
+      frame: "paper",
+      image: big("fit", "305 Alice St, Pittsburgh, from above: the lot line in white, the house in yellow and the room for the unit in violet.", ["760"]),
     },
     {
       title: "Does it pay?",
@@ -53,8 +53,9 @@ const p = {
     },
     {
       title: "Read from the sky",
-      text: "A U-Net labels each pixel of 2022 NAIP aerial imagery as building, tree or open ground. On counties it never saw in training it scores 0.71 mIoU, against 0.36 for a Random Forest baseline. Six notebooks show every step.",
-      image: big("method", "The method page: “Room on the lot”, six notebooks run in order, each built on a course lab."),
+      text: "A U-Net labels each pixel of 2022 NAIP aerial imagery as building, tree or open ground. On counties it never saw in training it scores 0.71 mIoU, against 0.36 for a Random Forest baseline.",
+      frame: "paper",
+      image: big("sky", "A test tract in Cumberland County: the 2022 aerial photo with single-family lots outlined, and the U-Net's land cover (buildings red, trees green, open ground yellow, paving grey).", ["1200", "1288"]),
     },
     {
       title: "The state map and ParcelIQ",

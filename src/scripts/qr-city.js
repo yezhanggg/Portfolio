@@ -173,8 +173,10 @@ function setup(slot) {
     const vw = root.clientWidth, vh = innerHeight, wide = vw >= 980;
     // the slot's module (CSS sizes the slot from it)
     const uz = Math.max(1, Math.min(vw / 1440, vh / 900)); // (larger laptops: the city grows too)
-    const target = wide ? Math.min(96 * uz, 0.11 * vh) : Math.min(0.2 * vw, 72);
-    let md = Math.floor((target * dpr) / G);
+    // (small: an emblem at the end of the name. On a 1x screen a module is whole pixels, so round
+    // rather than drop to 1 px; professional.astro sets the same before first paint)
+    const target = wide ? Math.min(70 * uz, 0.078 * vh) : Math.min(0.15 * vw, 56);
+    let md = (dpr < 1.5 ? Math.round : Math.floor)((target * dpr) / G);
     md = Math.max(md, 1);
     root.style.setProperty("--m", `${md / dpr}px`);
     Object.assign(canvas.style, { width: `${vw}px`, height: `${vh}px` });
@@ -186,10 +188,11 @@ function setup(slot) {
     // The city: centred on the slot, sized so the base seen corner-on spans it.
     const r = slot.getBoundingClientRect(), c = canvas.getBoundingClientRect();
     const across = 2 * (N + 2 * BORDER) * Math.SQRT1_2;
-    // (a little larger than the slot, centred on it, and never past the window's edges)
-    const big = wide ? 1.3 : 1.25, half = (r.width * big) / 2;
+    // (its own size, whatever whole-pixel size the slot came to; centred on the slot, and never
+    // past the window's edges)
+    const cityW = wide ? Math.min(76 * uz, 0.085 * vh) : Math.min(0.17 * vw, 62), half = cityW / 2;
     const mid = Math.min(Math.max(r.left + r.width / 2, 16 + half), vw - 16 - half);
-    D = { S: (r.width * dpr * big) / across, cx: (mid - c.left) * dpr, cy: (r.top + r.height / 2 - c.top) * dpr };
+    D = { S: (cityW * dpr) / across, cx: (mid - c.left) * dpr, cy: (r.top + r.height / 2 - c.top) * dpr };
     K = { S: md, cx: Math.round((r.left + r.width / 2 - c.left) * dpr), cy: Math.round((r.top + r.height / 2 - c.top) * dpr) };
   }
 

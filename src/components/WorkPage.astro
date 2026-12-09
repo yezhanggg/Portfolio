@@ -23,7 +23,8 @@ const sentence = (t) => t.split(/(?<=[.?!])\s+(?=[A-Z0-9“"])/)[0];
 const hero = p.hero || {};
 const heroImage = hero.image || p.cards[0];
 const pageOf = (n) => p.pages?.manifest[String(n)];
-const kindOf = (m) => (m.page ? "page" : m.video ? "video" : m.frame === "paper" || (!m.frame && p.frame === "paper") ? "paper" : "screen");
+const kindOf = (m) =>
+  m.page ? "page" : m.video ? "video" : m.frame === "wide" ? "wide" : m.frame === "paper" || (!m.frame && p.frame === "paper") ? "paper" : "screen";
 const only = !!p.pagesOnly;
 const cta = p.links?.[0];
 const more = (p.links || []).slice(1);
@@ -142,6 +143,11 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
                 {kind === "page" && (
                   <div class="pg-fit" style={`--ratio: ${pageOf(f.page).ratio}`}>
                     <LayeredPage n={f.page} page={pageOf(f.page)} dir={p.pages.dir} alt={f.alt || ""} />
+                  </div>
+                )}
+                {kind === "wide" && (
+                  <div class="wide-fit">
+                    <img src={first(f.image)} srcset={set(f.image)} sizes="94vw" alt={f.image.alt || ""} loading="lazy" decoding="async" />
                   </div>
                 )}
                 {kind === "paper" && (
@@ -355,6 +361,7 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
   .dk {
     --bh: 46px; /* the buttons' height */
     --btop: 22px;
+    --bx: clamp(20px, 1.8vw, 30px); /* (in the corners, out past the slides' margins) */
     --spring: cubic-bezier(0.25, 1.12, 0.4, 1); /* (a little past, and back) */
   }
   .cta,
@@ -380,7 +387,7 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
   .dk .cta {
     --bar: #000;
     --chip: #fff;
-    right: var(--padx);
+    right: var(--bx);
     padding: 4px;
     overflow: hidden;
     isolation: isolate;
@@ -479,7 +486,7 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
   }
   /* the way back: the same shape, white, a hairline round it */
   .dk .back {
-    left: var(--padx);
+    left: var(--bx);
     justify-content: center;
     width: var(--bh);
     color: #000;
@@ -629,6 +636,43 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    border-radius: 6px;
+  }
+  /* ---- A wide figure (a board, a long chart): across the slide, its words in one line beneath ---- */
+  .wide-fit {
+    position: absolute;
+    left: var(--padx);
+    right: var(--padx);
+    top: calc(var(--btop) + var(--bh) + 26px);
+    bottom: clamp(120px, 17svh, 168px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wide-fit img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .is-wide .words {
+    top: auto;
+    bottom: clamp(36px, 6svh, 60px);
+    right: var(--padx);
+    width: auto;
+    max-width: none;
+    transform: none;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    column-gap: clamp(24px, 4vw, 72px);
+    align-items: baseline;
+  }
+  .is-wide .head {
+    font-size: clamp(24px, min(2.3vw, 4.4svh), 40px);
+  }
+  .is-wide .line {
+    margin-top: 0 !important;
+    max-width: 44em;
   }
   .is-paper .head {
     font-size: clamp(30px, min(3.4vw, 6svh), 60px);
@@ -775,11 +819,13 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
     :global(html.js) .in .wkf-media.drift {
       animation: drift 22s ease-in-out 2.2s infinite alternate;
     }
-    :global(html.js) .paper-fit img {
+    :global(html.js) .paper-fit img,
+    :global(html.js) .wide-fit img {
       opacity: 0;
       transform: translateY(24px);
     }
-    :global(html.js) .in .paper-fit img {
+    :global(html.js) .in .paper-fit img,
+    :global(html.js) .in .wide-fit img {
       opacity: 1;
       transform: none;
       transition: opacity 0.8s ease 0.1s, transform 1.1s var(--expo) 0.1s;
@@ -810,6 +856,7 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
       --padx: 20px;
       --bh: 40px;
       --btop: 14px;
+      --bx: 14px;
     }
     .dk .cta {
       border-radius: 13px;
@@ -848,7 +895,8 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
       transform: none;
     }
     .pg-fit,
-    .paper-fit {
+    .paper-fit,
+    .wide-fit {
       position: relative;
       left: auto;
       top: auto;
@@ -866,6 +914,14 @@ const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the
       max-width: none;
       transform: none;
       margin: 28px var(--padx) 0;
+    }
+    .is-wide .words {
+      display: block;
+      bottom: auto;
+      right: auto;
+    }
+    .is-wide .line {
+      margin-top: 14px !important;
     }
     .big {
       font-size: clamp(42px, 12vw, 64px);

@@ -49,22 +49,20 @@ const p = {
     {
       title: "Trend groups, land and access",
       text: "Tracts grouped by how they grew (K-means, Gaussian mixture and Ward). Developed land from NLCD land-cover rasters, and jobs within 30 minutes along the street network (OSMnx). Demand, payoff and room all line up in only 93 tracts, mostly in the Philadelphia suburbs.",
+      frame: "paper",
+      image: big("groups", "Pennsylvania's census tracts in seven trend groups (K-means): steady, growing and shrinking, by what grew before and after 2019.", ["1187"]),
+    },
+    {
+      title: "Who can build one",
+      text: "The rule for backyard homes in every municipality, weighted by the people who live there. Today about 1 Pennsylvanian in 10 can build one outright; under HB 2186, which passed the House, nearly everyone could.",
+      frame: "paper",
+      image: big("rules", "A bar chart of Pennsylvania residents by the ADU rule where they live: today 5% by right, 5% no zoning, 32% limited, 15% not allowed, 43% not known; under HB 2186, 95% by right.", ["1284"]),
     },
     {
       title: "A forecast to 2031",
       text: "A gradient-boosting model, picked on 2015–19 with spatial cross-validation, explains 49% of where towns built in 2020–24 (past permits alone: 44%). By 2031: about 800 ADUs under today's rules, about 4,200 under HB 2186.",
       frame: "paper",
       image: big("forecast", "Maps of the forecast: where Pennsylvania's towns are expected to build.", ["1200", "1547"]),
-    },
-    {
-      title: "Open from end to end",
-      text: "One notebook in four parts, run top to bottom, with the data download, the pipeline, the datasets, the figures and the slides on GitHub.",
-      image: big("notebook", "The code page: “ADUs in Pennsylvania: the analysis”, the notebook's four parts and its table of contents."),
-    },
-    {
-      title: "The talk",
-      text: "Fifteen slides on a turning ring, presented from the same site: the question, the nine sources, the five steps and what they found.",
-      video: { src: `${M}/slides.mp4`, poster: `${M}/slides-poster.jpg`, alt: "The talk: slides turning on a ring, from the title to the first findings." },
     },
   ],
   numbers: [

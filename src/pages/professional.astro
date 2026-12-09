@@ -79,6 +79,33 @@ const PROJECTS = [
     blur: `${W}/pa-housing-demand/card-blur.webp`,
   },
   {
+    title: "Predicting Eviction Risk",
+    description: "A tract-by-tract model of eviction filings in Philadelphia, with hot-spot maps and an audit of its errors.",
+    kind: "SPATIAL ANALYSIS",
+    year: "2025",
+    href: "/work/eviction-risk",
+    face: { image: `${W}/eviction-risk/hero-1600.webp` },
+    blur: `${W}/eviction-risk/card-blur.webp`,
+  },
+  {
+    title: "Reimagining Closed Schools",
+    description: "Maps and analysis for a Penn studio plan: what Philadelphia's closing schools could become.",
+    kind: "STUDIO",
+    year: "2026",
+    href: "/work/closed-schools",
+    face: { image: `${W}/closed-schools/hero-1600.webp` },
+    blur: `${W}/closed-schools/card-blur.webp`,
+  },
+  {
+    title: "Torresdale",
+    description: "The economics of a neighborhood plan in Far Northeast Philadelphia: incomes, commutes and main streets.",
+    kind: "STUDIO",
+    year: "2026",
+    href: "/work/torresdale",
+    face: { image: `${W}/torresdale/hero-1600.webp` },
+    blur: `${W}/torresdale/card-blur.webp`,
+  },
+  {
     title: "Vision REAL",
     description: "A free, live map of real estate data, with a sourced datasheet for every U.S. place.",
     kind: "IN DEVELOPMENT",
@@ -130,8 +157,8 @@ const ICON = {
     else d.classList.add("qr-full");
     var r = Math.min(devicePixelRatio || 1, 3), w = d.clientWidth;
     var uz = Math.max(1, Math.min(w / 1440, innerHeight / 900)); // (larger laptops: everything grows)
-    var t = w >= 980 ? Math.min(96 * uz, 0.11 * innerHeight) : Math.min(0.2 * w, 72);
-    var md = Math.floor((t * r) / G);
+    var t = w >= 980 ? Math.min(70 * uz, 0.078 * innerHeight) : Math.min(0.15 * w, 56);
+    var md = (r < 1.5 ? Math.round : Math.floor)((t * r) / G);
     md = Math.max(md, 1);
     d.style.setProperty("--m", md / r + "px");
   </script>
@@ -502,7 +529,7 @@ const ICON = {
      middle; in purple, so it reads as a project's name (the arc card carousel's caption, mirrored). */
   .cap {
     --project: #7c3aed;
-    --gap: clamp(32px, 4.6dvh, 64px);
+    --gap: clamp(56px, 8.5dvh, 112px); /* (room between the name and the card) */
     position: absolute;
     z-index: 2;
     top: 50%;
@@ -754,7 +781,7 @@ const ICON = {
   .name-row {
     display: flex;
     align-items: center;
-    gap: 26px;
+    gap: 28px;
     height: 1em;
     font-size: clamp(24px, 2.2vw, 34px);
   }

@@ -1,0 +1,92 @@
+---
+// Reimagining Closed Schools: Ye's Studio II at Penn (Fall 2026). A team studio: the Blankenburg
+// plan (the program and the phasing) was the team's; the maps, charts and the book's layout were
+// Ye's. Figures exported from the studio files (public/media/work/closed-schools). No link out:
+// the book is a class document.
+import WorkPage from "../../components/WorkPage.astro";
+
+const M = "/media/work/closed-schools";
+const fig = (n, alt) => ({ src: `${M}/s${n}`, w: ["1200", "2400"], alt });
+
+const p = {
+  title: "Reimagining Closed Schools",
+  year: "2026",
+  accent: "#3e3a78",
+  tagline: ["Philadelphia is closing 17 more schools.", "What can the empty ones become?"],
+  summary: "Reimagining Closed Schools: a Penn planning studio on two Philadelphia schools the District is closing with no plan for the building, with maps and analysis by Ye Zhang.",
+  hero: { image: { src: `${M}/hero`, w: ["1600", "2400"], alt: "The 5, 10 and 15-minute walks around Blankenburg School in West Philadelphia, with everyday places marked." } },
+  cards: [{ src: `${M}/hero`, w: ["1600", "2400"], alt: "The walk around Blankenburg School, mapped." }],
+  answer:
+    "Six of the 17 schools Philadelphia will close by 2029 have no plan for their buildings. This studio planned two of them. For Blankenburg School in West Philadelphia, the plan is a commons for every age, on ground that was once a Black cemetery.",
+  features: [
+    {
+      title: "The last closures",
+      text: "30 schools closed in 2012–13, most of them in Black neighborhoods: 19 were sold, and 5 still stand empty.",
+      frame: "paper",
+      image: fig(1, "Philadelphia shaded by the share of Black residents in 2013, with the 30 schools closed in 2012–13: sold, kept by the District, or vacant."),
+    },
+    {
+      title: "17 more to close",
+      text: "The District's plan closes 17 more in 2027–29, and the six in red have no plan for the building.",
+      frame: "paper",
+      image: fig(2, "The 17 schools on the 2027–29 closure list, coloured by what happens to each building; six in red have no plan."),
+    },
+    {
+      title: "Why these two",
+      text: "The six schools with no plan, ranked on six measures of need: Wagner and Blankenburg come out most vulnerable.",
+      frame: "wide",
+      image: fig(3, "A dot chart ranking the six schools on poverty, home value, food assistance, unemployment, diplomas and disability; Wagner first, Blankenburg second."),
+    },
+    {
+      title: "A school on a cemetery",
+      text: "Old atlases show Olive Cemetery, a Black burial ground opened in 1849, under the school built in 1925.",
+      frame: "wide",
+      image: fig(4, "Maps from 1895, 1910 and 1942 and today's aerial of the Blankenburg block, over a timeline from 1849 to 1988."),
+    },
+    {
+      title: "A 15-minute walk",
+      text: "Walk times along the street network from the school, and the 73 everyday places within 15 minutes.",
+      frame: "paper",
+      image: fig(5, "The 5, 10 and 15-minute walks from Blankenburg School, with food, health, learning and recreation places marked."),
+    },
+    {
+      title: "Heat, trees, traffic, vacancy",
+      text: "Summer ground at 107.6°F, trees on 12% of the land, 20 traffic deaths in five years and 407 vacant buildings.",
+      frame: "wide",
+      image: fig(6, "Four maps of the neighborhood: surface heat, tree canopy, traffic crashes and vacant land, each with its number."),
+    },
+    {
+      title: "Dangerous streets",
+      text: "Crash density and traffic deaths around both schools; at Blankenburg, a third of the people killed or badly hurt were walking.",
+      frame: "wide",
+      image: fig(7, "Crash density and traffic deaths around Blankenburg and Wagner, with pie charts of who was killed or seriously injured."),
+    },
+    {
+      title: "One space, all ages",
+      text: "The team's program for the building: seniors in the morning, kids after school, families in the evening.",
+      frame: "wide",
+      image: fig(8, "A weekly grid of who uses the gym, the kitchen, the library and the classrooms, from morning to weekend."),
+    },
+    {
+      title: "Three phases, two futures",
+      text: "A market on the lot first, then the Commons, then homes or a market hall, both keeping a memorial to the cemetery.",
+      frame: "paper",
+      image: fig(9, "Three site drawings: the market on the lot (2028–30), the Commons (2030–32), then affordable homes or a market hall (2032–34)."),
+    },
+  ],
+  numbers: [
+    ["17", "Philadelphia schools set to close in 2027–29, 6 with no plan for the building"],
+    ["38%", "of Blankenburg's 598 seats in use: 228 students, down from 487 in 2014–15"],
+    ["18,306", "residents in the five census tracts around the school"],
+    ["42%", "of households there without a car (the city: 28%)"],
+  ],
+  meta: [
+    ["ROLE", "One of four on the Blankenburg team: the economic and transportation analysis, the map set, and the chapter's layout"],
+    ["MADE FOR", "Studio II, Weitzman School of Design, University of Pennsylvania, Fall 2026"],
+    ["METHODS", "Census tracts (ACS), street-network walk times, SEPTA schedules (GTFS), LODES job flows, crash density, Landsat surface heat, archival maps"],
+    ["BUILT WITH", "R, Python, InDesign"],
+  ],
+};
+---
+
+<WorkPage p={p} />
