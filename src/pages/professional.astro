@@ -157,30 +157,36 @@ const ICON = {
     else d.classList.add("qr-full");
     var r = Math.min(devicePixelRatio || 1, 3), w = d.clientWidth;
     var uz = Math.max(1, Math.min(w / 1440, innerHeight / 900)); // (larger laptops: everything grows)
-    var t = w >= 980 ? Math.min(70 * uz, 0.078 * innerHeight) : Math.min(0.15 * w, 56);
+    var t = w >= 980 ? Math.min(150 * uz, 0.17 * innerHeight) : Math.min(0.2 * w, 76);
     var md = (r < 1.5 ? Math.round : Math.floor)((t * r) / G);
     md = Math.max(md, 1);
     d.style.setProperty("--m", md / r + "px");
   </script>
   <canvas class="qr-canvas" aria-hidden="true"></canvas>
-  <p class="qr-hint" aria-hidden="true"><span class="qr-click">CLICK</span><span class="qr-tap">TAP</span> TO CONTINUE</p>
+  <p class="qr-hint" aria-hidden="true"><span class="qr-click">CLICK</span><span class="qr-tap">TAP</span> TO ENTER</p>
   <main class="pro">
     <div class="pro-panel">
       <header class="pro-head rv" style="--d: 1.5s">
         <a class="icon back-top" href="/notice" aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden="true" set:html={ICON.back} /></a>
         <div class="name-row">
           <h1>YE ZHANG PORTFOLIO</h1>
-        <figure class="pro-stage">
-          <div class="qr-slot" data-qr-city data-size={qr.size} data-quiet={QUIET} data-bits={qr.bits} data-state="qr" tabindex="0" role="button" aria-label="QR code city: press Enter to open the code into a city, or fold it back" aria-describedby="qr-hint">
-            <svg class="qr-plan" viewBox={`0 0 ${qr.size} ${qr.size}`} shape-rendering="crispEdges" role="img" aria-label={QR_LABEL}>
-              <path d={plan} />
-            </svg>
-          </div>
-          <p id="qr-hint" class="sr">Arrow keys turn the city; Escape folds it back into the code.</p>
-        </figure>
         </div>
+        <ul class="deg">
+          <li>Master of City Planning, MUSA · University of Pennsylvania</li>
+          <li>Real Estate Design and Development Certificate · The Wharton School</li>
+          <li>University of Southern California</li>
+        </ul>
       </header>
     </div>
+
+    <figure class="pro-stage">
+      <div class="qr-slot" data-qr-city data-size={qr.size} data-quiet={QUIET} data-bits={qr.bits} data-state="flat" tabindex="0" role="button" aria-label="QR code to Ye's email: press Enter to raise it into a city, or fold it back" aria-describedby="qr-hint">
+        <svg class="qr-plan" viewBox={`0 0 ${qr.size} ${qr.size}`} shape-rendering="crispEdges" role="img" aria-label={QR_LABEL}>
+          <path d={plan} />
+        </svg>
+      </div>
+      <p id="qr-hint" class="sr">Arrow keys turn the city; Escape folds it back into the code.</p>
+    </figure>
 
     <div class="cap rv" id="cap" aria-live="polite" style="--d: 1.8s">
       <a class="cap-title" href={FIRST.href}><span class="u">{FIRST.title}</span></a>
@@ -530,6 +536,16 @@ const ICON = {
     letter-spacing: 0.06em;
     white-space: nowrap;
   }
+  /* the degrees, small, under the name */
+  .deg {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+    color: #6b6b70;
+  }
   /* CONTACT, in the corner below */
   .pro-links {
     position: absolute;
@@ -546,7 +562,7 @@ const ICON = {
     position: absolute;
     z-index: 2;
     top: 50%;
-    left: var(--edge);
+    left: calc(var(--edge) + var(--slot) + 24px);
     right: calc(var(--pad-r) + var(--deck-w) / 2 + var(--seen) / 2 + var(--gap));
     translate: 0 -50%;
     text-align: right;
@@ -841,9 +857,15 @@ const ICON = {
     height: 1em;
     font-size: clamp(24px, 2.2vw, 34px);
   }
+  /* the code, in the middle of the left band, between the name and CONTACT */
   .pro-stage {
-    flex: none;
+    position: absolute;
+    z-index: 2;
+    left: var(--edge);
+    top: 50%;
+    translate: calc(var(--m) * -4) -50%; /* (its quiet zone out past the edge, so the code lines up with the words) */
     width: var(--slot);
+    margin: 0;
   }
   .qr-slot {
     position: relative;
@@ -906,6 +928,14 @@ const ICON = {
       height: auto;
       margin: 0 -20px;
       overflow-y: clip; /* (the far cards lie at the edges of its own band, not over the words) */
+    }
+    .pro-stage {
+      position: static;
+      grid-row: 3 / span 2;
+      grid-column: 1;
+      justify-self: end;
+      align-self: center;
+      translate: none;
     }
     .cap {
       position: static;

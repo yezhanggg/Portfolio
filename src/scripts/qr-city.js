@@ -1,20 +1,18 @@
-// The QR city on /professional. The page opens on the code itself, as large as the screen allows.
-// Click it and it opens into a city, drawn in hairlines (after Lucas Marques's Hairline figures,
-// reference/hairline): the streets part, a building grows out of every dark module, its black roof
-// pales to a white plate as the camera tilts down to the corner, and the whole city glides into its
-// place, a small emblem at the end of the name. White plates, pale grey hairlines, no shadow and no colour: the
-// building under the pointer rises and takes the one dark stroke. Click the city (or press Escape) and it folds back into the code where it
-// stands, flat and scannable in its slot; click that and the city rises again. Once
-// open, the city turns under a drag like the boxes on /notice (or with the arrow keys), all the way
-// round, and settles back to the corner when the pointer leaves it. Left alone, the city lives:
-// every building breathes up and down a little, and now and then one takes the dark stroke.
+// The QR city on /professional. The page opens on the city itself, in the middle of the screen, in
+// hairlines (after Lucas Marques's Hairline figures, reference/hairline): it rises out of the code,
+// every dark module a building, and turns slowly while its buildings breathe and now and then one
+// takes the dark stroke; the one under the pointer rises. Drawn large it shows its detail: floor
+// lines, the module grid, the paving. Click it and it sinks back into the code, which glides to its
+// place in the left band of the page, flat and scannable, between the name and CONTACT. Click the
+// code there and a small city rises in place (it turns under a drag, like the boxes on /notice, or
+// with the arrow keys); click that, or press Escape, and it folds into the code again.
 //
 // Everything is read from the page, which encodes the code at build time (professional.astro):
-//   [data-qr-city]: where the city settles (code + quiet zone), with data-size, data-quiet and
+//   [data-qr-city]: where the code settles (code + quiet zone), with data-size, data-quiet and
 //   data-bits (size*size "1"/"0", row-major), holding the SVG plan used without JS;
 //   canvas.qr-canvas: one screen of the page, drawn on for both the code and the city.
-// data-state on the slot is "qr" (the full-screen code), "flat" (the code in the slot), "moving" or
-// "city". Both codes are drawn whole-pixel, to scan.
+// data-state on the slot is "intro" (the city opening the page), "flat" (the code in its place),
+// "moving" or "city". The code in its place is drawn whole-pixel, to scan.
 const DEG = Math.PI / 180;
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => (t >= 1 ? b : a + (b - a) * t); // lands exactly on b
@@ -167,7 +165,7 @@ function setup(slot) {
   // where the city settles, over the slot at the left of the page (D, seen from the corner); and
   // the code folded back into that slot (K, the slot's own module, quiet zone and all).
   let dpr = 1, W = 0, H = 0;
-  let F = { S: 1, cx: 0, cy: 0 }, D = { S: 1, cx: 0, cy: 0 }, K = { S: 1, cx: 0, cy: 0 };
+  let F = { S: 1, cx: 0, cy: 0 }, D = { S: 1, cx: 0, cy: 0 }, K = { S: 1, cx: 0, cy: 0 }, I = { S: 1, cx: 0, cy: 0 };
   function layout() {
     dpr = Math.min(devicePixelRatio || 1, DPR_CAP);
     const vw = root.clientWidth, vh = innerHeight, wide = vw >= 980;
@@ -175,7 +173,7 @@ function setup(slot) {
     const uz = Math.max(1, Math.min(vw / 1440, vh / 900)); // (larger laptops: the city grows too)
     // (small: an emblem at the end of the name. On a 1x screen a module is whole pixels, so round
     // rather than drop to 1 px; professional.astro sets the same before first paint)
-    const target = wide ? Math.min(70 * uz, 0.078 * vh) : Math.min(0.15 * vw, 56);
+    const target = wide ? Math.min(150 * uz, 0.17 * vh) : Math.min(0.2 * vw, 76);
     let md = (dpr < 1.5 ? Math.round : Math.floor)((target * dpr) / G);
     md = Math.max(md, 1);
     root.style.setProperty("--m", `${md / dpr}px`);
@@ -190,9 +188,12 @@ function setup(slot) {
     const across = 2 * (N + 2 * BORDER) * Math.SQRT1_2;
     // (its own size, whatever whole-pixel size the slot came to; centred on the slot, and never
     // past the window's edges)
-    const cityW = wide ? Math.min(76 * uz, 0.085 * vh) : Math.min(0.17 * vw, 62), half = cityW / 2;
+    const cityW = r.width * 1.2, half = cityW / 2;
     const mid = Math.min(Math.max(r.left + r.width / 2, 16 + half), vw - 16 - half);
     D = { S: (cityW * dpr) / across, cx: (mid - c.left) * dpr, cy: (r.top + r.height / 2 - c.top) * dpr };
+    // The city opening the page: in the middle, well short of the screen's edges.
+    const introW = wide ? Math.min(0.62 * vh, 0.5 * vw) : Math.min(0.9 * vw, 0.5 * vh);
+    I = { S: (introW * dpr) / across, cx: Math.round((vw / 2) * dpr), cy: Math.round(vh * 0.55 * dpr) };
     K = { S: md, cx: Math.round((r.left + r.width / 2 - c.left) * dpr), cy: Math.round((r.top + r.height / 2 - c.top) * dpr) };
   }
 
@@ -230,7 +231,10 @@ function setup(slot) {
     // Hairline: white plates, pale grey lines, one dark stroke. The lines fade out as the camera
     // comes overhead, and the roofs darken to the code's black, so the plan is the code again.
     const vis = 1 - smooth(70, 88, c.elev); // how much of the line drawing shows
-    const gridA = 0; // (simplified: no module grid)
+    // Detail grows with the size it is drawn at: drawn large, the module grid, the paving's edges
+    // and the floors show; small, only the plates and their edges.
+    const big = smooth(5, 9, S / dpr); // 0 small .. 1 large (CSS px per module)
+    const gridA = 0.55 * big * vis * (1 - smooth(45, 70, c.elev));
     const roofInk = smooth(52, 86, c.elev); // 0: white plates (the city) .. 1: black (the code)
     const floorA = vis * (1 - smooth(45, 65, c.elev));
     const showF = Math.abs(cy) * S >= 0.35, showS = Math.abs(sy) * S >= 0.35;
@@ -294,14 +298,17 @@ function setup(slot) {
     }
     ctx.fillStyle = "#fff";
     ctx.fill(pave);
-    // (simplified: the paving is plain white, no lines)
+    if (big > 0.01 && vis > 0.004) {
+      ctx.strokeStyle = ink(HL.lo, big * vis);
+      ctx.stroke(pave);
+    }
     ctx.globalAlpha = 1;
 
     // Buildings, back to front: each a white block, its roof a plate (black in plan), then its
     // hairlines: the faces' edges and the roof's, none where a landmark's lots meet; the floors in
     // the palest line. The front face is the y side facing the camera, FL-FR (its x = L and x = R
     // ends); the side face the x side.
-    const floorsShow = false; // (simplified: no floor lines)
+    const floorsShow = big > 0.01 && floorA > 0.004;
     const roofFill = grey(1 - roofInk);
     const box = (L, R, T, B, z0, z1, l) => {
       const zl = S * (z1 - z0) * ce;
@@ -364,7 +371,7 @@ function setup(slot) {
             ctx.lineTo(...pt(X, B, z));
           }
         }
-        ctx.strokeStyle = ink(mix3(HL.lo, HL.mid, Math.min(1, k)), floorA);
+        ctx.strokeStyle = ink(mix3(HL.lo, HL.mid, Math.min(1, k)), floorA * big);
         ctx.stroke();
       }
       // A rooftop plant or the mast: a small block of its own on the roof (black in plan, like it).
@@ -394,15 +401,15 @@ function setup(slot) {
   for (const l of buildings) [l.u0, l.u1] = [200 + (l.s0 - 150) * 0.8, l.d0 * 0.9];
   // (never quite 0: a building that has not started yet is still its roof, a module of the code)
   const growth = (t) => ({ grow: (l) => Math.max(1e-3, outQuart(span(t, l.u0, l.u0 + l.u1))), roof: () => 1, plinth: () => 1 });
-  function opening(t, from = F) {
+  function opening(t, from = F, to = D, yaw1 = 47) {
     const e = inOutCubic(span(t, 120, 2300)), turn = inOutCubic(span(t, 350, 2350));
     const elev = lerp(90, 32, e);
     return {
-      yaw: lerp(0, 47, turn),
+      yaw: lerp(0, yaw1, turn),
       elev,
-      S: lerp(from.S, D.S, e),
-      cx: lerp(from.cx, D.cx, e),
-      cy: lerp(from.cy, D.cy, e),
+      S: lerp(from.S, to.S, e),
+      cx: lerp(from.cx, to.cx, e),
+      cy: lerp(from.cy, to.cy, e),
       gap: GAP * outCubic(span(t, 0, 380)),
       sunEl: elev,
       sunAz: lerp(140, 150, e),
@@ -410,12 +417,22 @@ function setup(slot) {
       build: t < OPEN_MS ? growth(t) : null,
     };
   }
+  // The opening city turns slowly for as long as it is left to (spin, degrees).
+  let spin = 47;
+  const INTRO = () => ({ yaw: spin, elev: 30, S: I.S, cx: I.cx, cy: I.cy, gap: GAP, sunEl: 32, sunAz: 150, slab: 1, build: null });
   const SCRIPTS = {
-    open: { end: OPEN_MS, at: opening, to: "city" },
+    // the page opens: the code, flat where the city will stand, rises into it
+    intro: { end: OPEN_MS, at: (t) => ({ ...opening(t, I, I, 47), elev: lerp(90, 30, inOutCubic(span(t, 120, 2300))) }), to: "intro" },
     // Folding back is the opening played backwards: the city sinks into its roofs, the code returns.
     // Clicking the city folds it into the slot, not back to the full screen.
     fold: { end: OPEN_MS, at: (t) => (t >= OPEN_MS ? FLAT() : opening(OPEN_MS - t, K)), to: "flat" },
     rise: { end: OPEN_MS, at: (t) => opening(t, K), to: "city" },
+  };
+  // From the turning city to the code in its place: it turns back square (the shorter way), sinks
+  // into its roofs, and glides over to the slot.
+  const leave = () => {
+    const y = ((((spin - 0) % 360) + 540) % 360) - 180, from = { ...I };
+    return { end: OPEN_MS, to: "flat", at: (t) => (t >= OPEN_MS ? FLAT() : { ...opening(OPEN_MS - t, K, from, y), elev: lerp(90, 30, inOutCubic(span(OPEN_MS - t, 120, 2300))) }) };
   };
   // ---- Turning: the drag of the boxes on /notice (cubes.js) ------------------------------------------
   // Half a degree per pixel, the near side of the city following the pointer, and the same spring
@@ -436,7 +453,8 @@ function setup(slot) {
   };
 
   // ---- The loop -------------------------------------------------------------------------------------
-  let mode = "qr"; // "qr" (the full-screen code), "flat" (the code in the slot), "moving", "city"
+  let mode = "intro"; // "intro" (the city opening the page), "flat" (the code in the slot), "moving", "city"
+  let pending = false; // clicked while the opening city was still rising: it leaves as soon as it is up
   let script = null, clock = 0; // a running script and how far it has played (ms)
   let turn = null; // turning: the camera's yaw/elev (x, y), their speeds and where they head (tx, ty)
   let drag = null;
@@ -455,10 +473,14 @@ function setup(slot) {
         script = script.then || null;
         clock = 0;
         if (script) mode = "moving";
-        else if (mode === "qr") draw(CODE());
         else if (mode === "flat") draw(FLAT());
+        if (mode === "intro" && pending) (pending = false), toggle();
       }
       moving = !!script;
+    } else if (mode === "intro") {
+      spin += (reduceMotion ? 0 : 6) * (dt / 1000); // (six degrees a second)
+      draw(INTRO());
+      moving = !reduceMotion;
     } else if (turn) {
       const T = turn;
       for (let left = dt / 1000; left > 1e-5; left -= 1 / 240) {
@@ -475,7 +497,7 @@ function setup(slot) {
       moving = !still;
     }
     // Alive while nobody touches it: fades in at rest, out at once under a drag, a turn or a fold.
-    const wants = mode === "city" && !script && !turn && !drag && !reduceMotion;
+    const wants = (mode === "city" || mode === "intro") && !script && !turn && !drag && !reduceMotion;
     calm = clamp(calm + (wants ? 0.6 : -2.5) * (dt / 1000));
     let living = calm > 0.001 || wants;
     if (living) {
@@ -526,17 +548,20 @@ function setup(slot) {
   // Open a code into the city, or fold the city into the code in its slot. Only the first click
   // leaves the full screen: the page's text arrives with the city (CSS times it) and stays.
   function toggle() {
-    if (script) return;
+    if (script) {
+      if (script === SCRIPTS.intro) pending = true;
+      return;
+    }
     const from = mode;
-    if (from === "qr") root.classList.remove("qr-full"), layout(); // where the slot is, now the page is laid out for it
+    if (from === "intro") root.classList.remove("qr-full"), layout(); // where the slot is, now the page is laid out for it
     if (reduceMotion) {
-      mode = from === "city" ? "flat" : "city";
+      mode = from === "city" || from === "intro" ? "flat" : "city";
       turn = null;
       draw(mode === "flat" ? FLAT() : CITY());
       slot.dataset.state = mode;
       return;
     }
-    run(from === "qr" ? SCRIPTS.open : from === "flat" ? SCRIPTS.rise : atRest() ? SCRIPTS.fold : settle(cam));
+    run(from === "intro" ? leave() : from === "flat" ? SCRIPTS.rise : atRest() ? SCRIPTS.fold : settle(cam));
   }
   const turnTo = (yaw, elev) => {
     if (!turn) turn = { x: cam.yaw, y: cam.elev, vx: 0, vy: 0, tx: cam.yaw, ty: cam.elev };
@@ -552,7 +577,7 @@ function setup(slot) {
   };
 
   // ---- Input --------------------------------------------------------------------------------------
-  canvas.addEventListener("click", () => mode === "qr" && toggle());
+  canvas.addEventListener("click", () => (mode === "intro" || script === SCRIPTS.intro) && toggle());
   slot.addEventListener("click", () => mode === "flat" && toggle()); // (the folded code covers its slot)
   // Where the city is on screen: its base and the height of its tallest tower, seen from the camera.
   const overCity = (e) => {
@@ -588,9 +613,9 @@ function setup(slot) {
       turnTo(drag.yaw - dx / 2, drag.touch ? drag.elev : give(drag.elev + dy / 2));
       return;
     }
-    if (e.pointerType !== "mouse" || mode !== "city" || script) return;
+    if (e.pointerType !== "mouse" || (mode !== "city" && mode !== "intro") || script) return;
     const over = !busy(e) && overCity(e);
-    root.classList.toggle("qr-grab", over);
+    root.classList.toggle("qr-grab", over && mode === "city");
     if (over) {
       clearTimeout(leaving);
       hover(e);
@@ -636,7 +661,7 @@ function setup(slot) {
   });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && mode === "city") toggle();
-    else if ((e.key === "Enter" || e.key === " ") && mode === "qr" && document.activeElement === document.body) (e.preventDefault(), toggle());
+    else if ((e.key === "Enter" || e.key === " ") && (mode === "intro" || script === SCRIPTS.intro) && document.activeElement === document.body) (e.preventDefault(), toggle());
   });
   // The building under a resting mouse rises; never in the code, so it holds still to be scanned.
   function hover(e) {
@@ -664,21 +689,23 @@ function setup(slot) {
   // (resizing the canvas clears it, so every layout is followed by a frame)
   new ResizeObserver(() => {
     layout();
-    if (script || turn) return play();
-    draw(mode === "qr" ? CODE() : mode === "flat" ? FLAT() : CITY());
+    if (script || turn || mode === "intro") return play();
+    draw(mode === "flat" ? FLAT() : CITY());
   }).observe(document.body);
   slot.toggleAttribute("data-live", true);
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", `${slot.querySelector(".qr-plan")?.getAttribute("aria-label") || "QR code."} Click to open it into a city.`);
+  canvas.setAttribute("aria-label", `A city built from a QR code. ${slot.querySelector(".qr-plan")?.getAttribute("aria-label") || ""} Click to fold it into the code.`);
   canvas.removeAttribute("aria-hidden");
   slot.querySelector("svg")?.setAttribute("aria-hidden", "true");
-  // The page opens on the code, unless it was asked for the city (back from a project page).
-  if (root.classList.contains("qr-full")) draw(CODE());
-  else {
-    mode = "city";
+  // The page opens on the city, rising out of the code, unless it was asked straight for the work
+  // (back from a project page): then the code is already in its place.
+  if (root.classList.contains("qr-full")) {
+    if (reduceMotion) (mode = "intro"), draw(INTRO());
+    else run(SCRIPTS.intro);
+  } else {
+    mode = "flat";
     slot.dataset.state = mode;
-    draw(CITY());
-    play();
+    draw(FLAT());
   }
 }
 

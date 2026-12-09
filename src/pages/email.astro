@@ -1,6 +1,6 @@
 ---
 // Where the QR code on /professional leads: Ye's contact card, nothing else. The email copies on a
-// tap; LinkedIn opens. Mostly opened on a phone straight from the camera, so it fits any width.
+// tap; LinkedIn opens; SAVE TO CONTACTS hands the phone a vCard (public/ye-zhang.vcf). Mostly opened on a phone straight from the camera, so it fits any width.
 import Base from "../layouts/Base.astro";
 
 const EMAIL = "yezhang2003@gmail.com";
@@ -27,6 +27,7 @@ const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
           </a>
         </li>
     </ul>
+      <a class="save" href="/ye-zhang.vcf">SAVE TO CONTACTS</a>
     </div>
   </main>
 </Base>
@@ -132,6 +133,30 @@ const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
   .card-row:focus-visible .card-say,
   .card-row.copied .card-say {
     color: #000;
+  }
+  /* save the card to the phone's contacts: a black bar, the last thing on the card */
+  .save {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 54px;
+    margin-top: 32px;
+    border-radius: 15px;
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.3s cubic-bezier(0.25, 1.12, 0.4, 1), background-color 0.3s ease;
+  }
+  .save:hover,
+  .save:focus-visible {
+    background: #222;
+    outline: none;
+  }
+  .save:active {
+    transform: scale(0.97);
   }
   @media (max-width: 420px) {
     .card-row {
