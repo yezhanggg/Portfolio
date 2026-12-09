@@ -4,6 +4,7 @@
 import Base from "../layouts/Base.astro";
 
 const EMAIL = "yezhang2003@gmail.com";
+const PHONE = { show: "(213) 373-0948", tel: "+12133730948" };
 const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
 const EDU = [
   { school: "University of Pennsylvania", lines: ["Master of City Planning (MCP), Public and Private Development", "Master of Urban Spatial Analytics (MUSA)"] },
@@ -23,6 +24,13 @@ const EDU = [
             <span class="card-value">{EMAIL}</span>
             <span class="card-say" aria-live="polite">COPY</span>
           </button>
+        </li>
+        <li>
+          <a class="card-row" href={`tel:${PHONE.tel}`}>
+            <span class="card-label">PHONE</span>
+            <span class="card-value">{PHONE.show}</span>
+            <span class="card-say">CALL</span>
+          </a>
         </li>
         <li>
           <a class="card-row" href={LINKEDIN} target="_blank" rel="noopener">
