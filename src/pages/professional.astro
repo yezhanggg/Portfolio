@@ -236,6 +236,16 @@ const ICON = {
       </ol>
     </section>
 
+    <nav class="idx rv" aria-label="Projects" style="--d: 1.9s">
+      {
+        PROJECTS.map((p, i) => (
+          <button type="button" class:list={["idx-b", { on: i === 0 }]} data-idx={i} aria-label={`${pad(i + 1)} of ${pad(N)}: ${p.title}`}>
+            <span />
+          </button>
+        ))
+      }
+    </nav>
+
     <nav class="pro-links rv" aria-label="Contact" style="--d: 2s">
       <button class="pill" type="button" data-copy={EMAIL} aria-label={`Email ${EMAIL}: copy the address`}>
         <svg viewBox="0 0 16 16" aria-hidden="true" set:html={ICON.email} />
@@ -277,6 +287,7 @@ const ICON = {
 
   // The name swaps as the card in front changes: the old one lifts away, the new one rises in, the
   // way the deck turned (the next card waits below).
+  const idx = [...document.querySelectorAll<HTMLButtonElement>("[data-idx]")];
   let shown = -1, swap = 0;
   const lines = [capTitle, capYear];
   const write = (d: DOMStringMap) => ((capName.textContent = d.title!), (capYear.textContent = d.year!));
@@ -287,6 +298,7 @@ const ICON = {
     const first = shown < 0;
     shown = i;
     capTitle.href = cards[i].href;
+    idx.forEach((b, j) => (b.classList.toggle("on", j === i), b.toggleAttribute("aria-current", j === i)));
     playFront();
     if (first || still) return write(d);
     const token = ++swap;
@@ -340,6 +352,7 @@ const ICON = {
     onMeasure: (seen: number) => pro.style.setProperty("--seen", `${seen.toFixed(1)}px`),
   });
   capTitle.addEventListener("click", () => remember(deck.active()));
+  idx.forEach((b) => b.addEventListener("click", () => deck.go(Number(b.dataset.idx))));
   document.querySelectorAll<HTMLAnchorElement>("[data-go]").forEach((a) => {
     const i = Number(a.dataset.go);
     a.addEventListener("focus", () => deck.go(i));
@@ -567,6 +580,49 @@ const ICON = {
   .cap-title:hover .u,
   .cap-title:focus-visible .u {
     background-size: 100% 1px;
+  }
+
+  /* ---- The index, at the very right: a line for each project, the one in front long and dark ---- */
+  .idx {
+    position: absolute;
+    z-index: 3;
+    right: calc(18px * var(--uz, 1));
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .idx-b {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 40px;
+    height: 13px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .idx-b span {
+    display: block;
+    width: 12px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: #c9c9cd;
+    transition: width 0.5s var(--ease), background-color 0.3s ease;
+  }
+  .idx-b:hover span,
+  .idx-b:focus-visible span {
+    width: 20px;
+    background: #7a7a80;
+  }
+  .idx-b:focus-visible {
+    outline: none;
+  }
+  .idx-b.on span {
+    width: 30px;
+    background: #111;
   }
 
   /* ---- The icons: BACK, and the three ways to reach Ye; each opens out to its words ---- */
@@ -873,6 +929,9 @@ const ICON = {
     }
     .pro-links .pill {
       zoom: 1;
+    }
+    .idx {
+      display: none;
     }
     .name-row {
       gap: 16px;
