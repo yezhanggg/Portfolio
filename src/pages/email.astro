@@ -1,10 +1,15 @@
 ---
 // Where the QR code on /professional leads: Ye's contact card, nothing else. The email copies on a
-// tap; LinkedIn opens; SAVE TO CONTACTS hands the phone a vCard (public/ye-zhang.vcf). Mostly opened on a phone straight from the camera, so it fits any width.
+// tap; LinkedIn opens; then the education; SAVE TO CONTACTS hands the phone a vCard (public/ye-zhang.vcf). Mostly opened on a phone straight from the camera, so it fits any width.
 import Base from "../layouts/Base.astro";
 
 const EMAIL = "yezhang2003@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
+const EDU = [
+  { school: "University of Pennsylvania", lines: ["Master of City Planning (MCP), Public and Private Development", "Master of Urban Spatial Analytics (MUSA)"] },
+  { school: "The Wharton School", lines: ["Real Estate Design and Development Certificate"] },
+  { school: "University of Southern California", lines: ["B.S. in Urban Studies and Planning", "Minors: Environmental Studies, Communication Design, Real Estate Development"] },
+];
 ---
 
 <Base title="YE ZHANG | CONTACT" description={`Contact Ye Zhang: ${EMAIL}`} noChat>
@@ -27,6 +32,17 @@ const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
           </a>
         </li>
     </ul>
+      <section class="edu" aria-label="Education">
+        <p class="card-label">EDUCATION</p>
+        {
+          EDU.map((e) => (
+            <div class="edu-i">
+              <p class="edu-s">{e.school}</p>
+              {e.lines.map((l) => <p class="edu-l">{l}</p>)}
+            </div>
+          ))
+        }
+      </section>
       <a class="save" href="/ye-zhang.vcf">SAVE TO CONTACTS</a>
     </div>
   </main>
@@ -68,12 +84,35 @@ const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
   .card {
     position: fixed;
     inset: 0;
+    overflow-y: auto;
     display: flex;
-    align-items: center;
+    align-items: safe center;
     justify-content: center;
     padding: 24px;
     font-family: "dinneuzeitgroteskltw01-_812426", sans-serif;
-    touch-action: none;
+  }
+  /* education: under the rows, the school and then what was studied there */
+  .edu {
+    padding-top: 22px;
+  }
+  .edu p {
+    margin: 0;
+  }
+  .edu .card-label {
+    display: block;
+    margin-bottom: 14px;
+  }
+  .edu-i + .edu-i {
+    margin-top: 14px;
+  }
+  .edu-s {
+    font-size: 17px;
+  }
+  .edu-l {
+    margin-top: 3px !important;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #6b6b70;
   }
   .card-in {
     width: min(560px, 100%);
@@ -81,7 +120,7 @@ const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
     animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .card-name {
-    margin: 0 0 36px;
+    margin: 0 0 28px;
     font-size: clamp(40px, 12vw, 64px);
     font-weight: inherit;
     line-height: 1;
@@ -105,7 +144,7 @@ const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
     grid-template-columns: 92px minmax(0, 1fr) auto;
     align-items: baseline;
     column-gap: 16px;
-    padding: 22px 0;
+    padding: 18px 0;
   }
   .card-label {
     font-size: 12px;
@@ -140,7 +179,7 @@ const LINKEDIN = "https://www.linkedin.com/in/ye-zhang-738bab258";
     align-items: center;
     justify-content: center;
     height: 54px;
-    margin-top: 32px;
+    margin-top: 28px;
     border-radius: 15px;
     background: #000;
     color: #fff;
