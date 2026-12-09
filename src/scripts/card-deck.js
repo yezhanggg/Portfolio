@@ -37,7 +37,8 @@ export const transform = (p, tiltX = 0, tiltY = 0) =>
 
 /**
  * Brings the deck in `stage` to life. opts: start (the card in front first), still (reduced
- * motion), busy() (true while the page wants no input, e.g. the full-screen code), onActive(i).
+ * motion), busy() (true while the page wants no input, e.g. the full-screen code), onActive(i),
+ * onMeasure(seen) (the width of the card in front as it is seen, px, whenever the stage resizes).
  * Returns { go(i), by(n), active() }.
  */
 export function mount(stage, opts = {}) {
@@ -61,6 +62,7 @@ export function mount(stage, opts = {}) {
     cardH = cardW / 1.6;
     rig.style.setProperty("--cw", `${cardW.toFixed(1)}px`);
     rig.style.setProperty("--ch", `${cardH.toFixed(1)}px`);
+    opts.onMeasure?.(seen); // (the page sets the name of the project in front beside it)
   }
 
   function render() {

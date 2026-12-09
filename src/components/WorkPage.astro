@@ -2,11 +2,11 @@
 // A project under /work, reached from the deck on /professional, introduced like a product, full
 // screen, one slide at a time (scroll, ↓ ↑, Space, J K, Home End; F for full screen):
 //   the product, running, with its name and one line; what it does, in one sentence; each feature
-//   over its own recording or screen, a headline and a sentence; the numbers; the specs; the next.
+//   over its own recording or screen, a headline and a sentence; the numbers; the specs.
 // Each recording or screen is shown whole, framed, on the right half of the screen; the words on the left.
-// One typeface, two or three sizes, no labels. The button to the live tool is always in the top
-// right; a way back appears when the pointer moves. Past the last slide, the scroll carries on into
-// the next project.
+// One typeface, two or three sizes, no labels. Two buttons, black and white, always there: the
+// live tool top right (its arrow runs out across it on hover, after beui's expanding arrow button),
+// the way back top left. A project ends with its specs: to see another, go back to the portfolio.
 // p.pagesOnly: a print portfolio, its pages and nothing else, each building itself on a dark ground
 // (LayeredPage.astro; p.pages: { dir, total, manifest }).
 //
@@ -27,18 +27,33 @@ const kindOf = (m) => (m.page ? "page" : m.video ? "video" : m.frame === "paper"
 const only = !!p.pagesOnly;
 const cta = p.links?.[0];
 const more = (p.links || []).slice(1);
-const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
+// The numbers share one size, as large as the longest of them allows in its column.
+const numLen = Math.max(1, ...(p.numbers || []).map(([v]) => [...v].length));
+const CHEVRON = '<circle cx="4" cy="4" r="2" /><circle cx="10" cy="9" r="2" /><circle cx="16" cy="14" r="2" /><circle cx="10" cy="19" r="2" /><circle cx="4" cy="24" r="2" />';
+const TRAIL = [1, 0.78, 0.54, 0.32, 0.16]; // the arrows that run out across the button, fading
 ---
 
 <Base title={`${p.title.toUpperCase()} | PORTFOLIO | YE ZHANG`} description={p.summary} image={first(p.cards[0])}>
-  <div class="dk" style={`--accent: ${p.accent}`} data-next={p.next.href}>
-    <a class="back" href="/professional#work" aria-label="Back to the portfolio"><span aria-hidden="true">←</span></a>
+  <div class="dk" style={`--accent: ${p.accent}`}>
+    <a class="back" href="/professional#work" aria-label="Back to the portfolio">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4" /></svg>
+    </a>
     {
       cta && (
-        <a class="cta" href={cta.href} target="_blank" rel="noopener">
-          <span>{cta.label}</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10" /></svg>
-          <span class="sr"> (opens in a new tab)</span>
+        <a class="cta" href={cta.href} target="_blank" rel="noopener" aria-label={`${cta.label.charAt(0) + cta.label.slice(1).toLowerCase()} (opens in a new tab)`}>
+          <span class="cta-chip" aria-hidden="true">
+            <span class="cta-one">
+              <svg class="chev" viewBox="0 0 20 28" set:html={CHEVRON} />
+            </span>
+            <span class="cta-run">
+              {TRAIL.map((o, k) => (
+                <span style={`--o: ${o}; --k: ${k}`}>
+                  <svg class="chev" viewBox="0 0 20 28" set:html={CHEVRON} />
+                </span>
+              ))}
+            </span>
+          </span>
+          <span class="cta-t" aria-hidden="true">{cta.label}</span>
         </a>
       )
     }
@@ -107,9 +122,9 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
           const has = f.video || f.image || f.page;
           if (!has)
             return (
-              <section class="sl sl-say" aria-labelledby={`f-${k}`}>
+              <section class="sl sl-say sl-feat" aria-labelledby={`f-${k}`}>
                 <div class="sl-in">
-                  <h2 class="head" id={`f-${k}`} style="--wb: 120ms; --ws: 60ms">
+                  <h2 class="big" id={`f-${k}`} style="--wb: 120ms; --ws: 60ms">
                     {words(f.title).map((w, i) => (
                       <Fragment>
                         <span class="w"><span style={`--wi: ${i}`}>{w}</span></span>{" "}
@@ -168,12 +183,10 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
         !only && p.numbers?.length > 0 && (
           <section class="sl sl-n" aria-label="In numbers">
             <div class="sl-in">
-              <dl class="nums">
+              <dl class="nums" style={`--len: ${numLen}`}>
                 {p.numbers.map(([v, k], i) => (
                   <div class="rv" style={`--i: ${i}`}>
-                    <dt data-count class:list={{ long: v.length > 9 }}>
-                      {v}
-                    </dt>
+                    <dt data-count>{v}</dt>
                     <dd>{k}</dd>
                   </div>
                 ))}
@@ -220,32 +233,6 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
           </section>
         )
       }
-
-      {/* ---- next: the next project; scrolling on goes there ---- */}
-      <section class="sl sl-next light" aria-labelledby="nx">
-        <div class="sl-in">
-          {
-            nextHero && (
-              <a class="wkf" href={p.next.href} tabindex="-1" aria-hidden="true">
-                <img class="wkf-media drift" src={`${nextHero}-1600.webp`} srcset={`${nextHero}-1600.webp 1600w, ${nextHero}-2400.webp 2400w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
-              </a>
-            )
-          }
-          <div class="words">
-            <p class="line soft rv" style="--i: 0">Next</p>
-            <a class="nx" href={p.next.href} id="nx">
-              <span class="big" style="--wb: 120ms; --ws: 70ms">
-                {words(p.next.title).map((w, i) => (
-                  <Fragment>
-                    <span class="w"><span style={`--wi: ${i}`}>{w}</span></span>{" "}
-                  </Fragment>
-                ))}
-              </span>
-            </a>
-            <div class="carry" aria-hidden="true"><span></span></div>
-          </div>
-        </div>
-      </section>
     </main>
   </div>
 </Base>
@@ -254,8 +241,6 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const slides = [...document.querySelectorAll<HTMLElement>(".sl")];
-  const next = document.querySelector<HTMLElement>(".dk")!.dataset.next!;
-  const carry = document.querySelector<HTMLElement>(".carry span");
   let at = -1;
 
   // A slide comes up once, the first time most of it is in view.
@@ -288,47 +273,8 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
         else v.pause();
       }),
     );
-    pull = 0;
-    draw();
   }
   if (reduce) document.querySelectorAll<HTMLVideoElement>("video[data-deck-video]").forEach((v) => (v.controls = true));
-
-  // The way back shows while the pointer moves.
-  let sleep = 0;
-  const wake = () => {
-    root.classList.add("dk-awake");
-    clearTimeout(sleep);
-    sleep = window.setTimeout(() => root.classList.remove("dk-awake"), 2200);
-  };
-  ["pointermove", "touchstart"].forEach((ev) => addEventListener(ev, wake, { passive: true }));
-
-  // Past the last slide, the scroll carries on into the next project: a little more pull fills the
-  // line under its name, and then it opens.
-  let pull = 0, leaving = false, ease = 0;
-  const atEnd = () => at === slides.length - 1 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-  function draw() {
-    if (carry) carry.style.transform = `scaleX(${Math.min(1, pull)})`;
-  }
-  function tug(amount: number) {
-    if (leaving || !atEnd()) return;
-    pull = Math.max(0, pull + amount);
-    draw();
-    clearTimeout(ease);
-    ease = window.setTimeout(() => ((pull = 0), draw()), 700); // (let go, and it settles back)
-    if (pull >= 1) {
-      leaving = true;
-      root.classList.add("dk-leaving");
-      setTimeout(() => (location.href = next), reduce ? 0 : 380);
-    }
-  }
-  addEventListener("wheel", (e) => e.deltaY > 0 && tug(e.deltaY / 600), { passive: true });
-  let ty = 0;
-  addEventListener("touchstart", (e) => (ty = e.touches[0].clientY), { passive: true });
-  addEventListener("touchmove", (e) => {
-    const y = e.touches[0].clientY;
-    if (ty - y > 0) tug((ty - y) / 260);
-    ty = y;
-  }, { passive: true });
 
   // Numbers count up from zero, once (every number in the value, keeping its commas and decimals).
   function count(el: HTMLElement) {
@@ -347,7 +293,7 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     requestAnimationFrame(tick);
   }
 
-  // Keys: a slide at a time (on from the last into the next project), the ends, full screen, Esc back.
+  // Keys: a slide at a time (the deck stops at its last), the ends, full screen, Esc back.
   const go = (i: number) => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -356,8 +302,7 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     const k = e.key;
     if (k === " " && t.closest?.("a, button")) return;
     const fwd = k === "ArrowDown" || k === "PageDown" || k === "j" || k === "J" || (k === " " && !e.shiftKey);
-    if (fwd && at === slides.length - 1) (e.preventDefault(), (location.href = next));
-    else if (fwd) (e.preventDefault(), go(at + 1));
+    if (fwd) (e.preventDefault(), go(at + 1));
     else if (k === "ArrowUp" || k === "PageUp" || k === "k" || k === "K" || (k === " " && e.shiftKey)) (e.preventDefault(), go(at - 1));
     else if (k === "Home") (e.preventDefault(), go(0));
     else if (k === "End") (e.preventDefault(), go(slides.length - 1));
@@ -406,66 +351,167 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     white-space: nowrap;
   }
 
-  /* ---- Always there: the tool, top right. The way back, top left, when the pointer moves ---- */
+  /* ---- Always there, black and white: the tool, top right; the way back, top left ---- */
+  .dk {
+    --bh: 46px; /* the buttons' height */
+    --btop: 22px;
+    --spring: cubic-bezier(0.25, 1.12, 0.4, 1); /* (a little past, and back) */
+  }
   .cta,
   .back {
     position: fixed;
     z-index: 30;
-    top: 22px;
+    top: var(--btop);
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 40px;
-    border-radius: 999px;
-    font-size: 12px;
-    letter-spacing: 0.18em;
-    transition: background-color 0.35s ease, color 0.35s ease, opacity 0.5s ease, box-shadow 0.35s ease;
+    height: var(--bh);
+    border-radius: 15px;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.35s var(--spring);
   }
+  .cta:active,
+  .back:active {
+    transform: scale(0.97);
+  }
+  /* the tool: a black bar with a white chip at its start, an arrow of dots in it. On hover the chip
+     runs out across the bar and the arrow trails behind it, fading; the words make way. (On the
+     dark slides the colours swap.) */
   .dk .cta {
+    --bar: #000;
+    --chip: #fff;
     right: var(--padx);
-    padding: 0 18px 0 20px;
-    background: #000;
-    color: #fff;
+    padding: 4px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--bar);
+    color: var(--chip);
   }
   :global(html.dk-dark) .dk .cta {
-    background: #fff;
-    color: #000;
+    --bar: #fff;
+    --chip: #000;
   }
-  .dk .cta:hover,
-  .dk .cta:focus-visible {
-    background: var(--accent);
-    color: #fff;
-    outline: none;
+  .cta-chip {
+    position: absolute;
+    z-index: 1;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(var(--bh) - 8px);
+    overflow: hidden;
+    border-radius: 11px;
+    background: var(--chip);
+    color: var(--bar);
+    transition: width 0.55s var(--spring), background-color 0.35s ease, color 0.35s ease;
   }
-  .cta svg {
+  .cta-one,
+  .cta-run {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cta-one {
+    transition: opacity 0.12s ease 0.05s;
+  }
+  .cta-run {
+    justify-content: space-around;
+    padding: 0 10px;
+  }
+  .cta-run > span {
+    display: grid;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .chev {
     width: 13px;
-    height: 13px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    transition: transform 0.3s var(--ease);
+    height: 18px;
+    fill: currentColor;
   }
-  .cta:hover svg {
-    transform: translate(2px, -2px);
+  .cta-t {
+    position: relative;
+    margin: 0 24px 0 calc(var(--bh) + 16px);
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    padding-top: 1px;
+    transition: opacity 0.18s ease 0.08s, transform 0.3s var(--ease) 0.05s;
   }
+  @media (hover: hover) {
+    .dk .cta:hover .cta-chip {
+      width: calc(100% - 8px);
+    }
+    .dk .cta:hover .cta-one {
+      opacity: 0;
+      transition-delay: 0s;
+    }
+    .dk .cta:hover .cta-run > span {
+      opacity: var(--o);
+      transform: none;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease);
+      transition-delay: calc(60ms + var(--k) * 30ms);
+    }
+    .dk .cta:hover .cta-t {
+      opacity: 0;
+      transform: translateX(8px);
+      transition: opacity 0.12s ease, transform 0.2s ease;
+    }
+  }
+  .dk .cta:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #000;
+  }
+  .dk .cta:focus-visible .cta-chip {
+    width: calc(100% - 8px);
+  }
+  .dk .cta:focus-visible .cta-one {
+    opacity: 0;
+  }
+  .dk .cta:focus-visible .cta-run > span {
+    opacity: var(--o);
+    transform: none;
+  }
+  .dk .cta:focus-visible .cta-t {
+    opacity: 0;
+  }
+  /* the way back: the same shape, white, a hairline round it */
   .dk .back {
     left: var(--padx);
     justify-content: center;
-    width: 40px;
-    font-size: 16px;
-    letter-spacing: 0;
+    width: var(--bh);
     color: #000;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
-    opacity: 0;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+  }
+  .back svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s var(--ease);
+  }
+  .dk .back:hover,
+  .dk .back:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px #000;
+  }
+  .dk .back:hover svg {
+    transform: translateX(-2px);
   }
   :global(html.dk-dark) .dk .back {
     color: #fff;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
   }
-  :global(html.dk-awake) .dk .back,
-  .dk .back:focus-visible {
-    opacity: 1;
-    outline: none;
+  :global(html.dk-dark) .dk .back:hover,
+  :global(html.dk-dark) .dk .back:focus-visible {
+    box-shadow: inset 0 0 0 1px #fff;
   }
 
   /* ---- A slide: one screen ---- */
@@ -519,10 +565,6 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     font-size: clamp(16px, min(1.25vw, 2.3svh), 21px);
     line-height: 1.5;
     color: #555;
-  }
-  .line.soft {
-    margin: 0 0 14px !important;
-    color: #8a8a8a;
   }
 
   /* ---- The work, whole, in a frame on the right; the words on the left ---- */
@@ -592,7 +634,7 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     font-size: clamp(30px, min(3.4vw, 6svh), 60px);
   }
 
-  /* ---- A statement on white ---- */
+  /* ---- The slides of words: on the same left edge as every other slide, level with the middle ---- */
   .sl-say .sl-in,
   .sl-n .sl-in,
   .sl-spec .sl-in {
@@ -600,37 +642,50 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 96px var(--padx);
-    max-width: 1400px;
-    margin: 0 auto;
+    padding: calc(var(--btop) + var(--bh) + 40px) var(--padx);
   }
+  /* what it does, in one sentence */
   .say {
-    max-width: 1200px;
+    max-width: min(1180px, 24em);
     font-size: clamp(30px, min(3.7vw, 6.4svh), 66px);
     line-height: 1.14;
     letter-spacing: 0.004em;
   }
-
-  /* ---- The numbers ---- */
-  .nums {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 40px;
+  /* a feature with nothing to show: its name, large, and its sentence */
+  .sl-feat .line {
+    max-width: 34em;
+    text-wrap: pretty;
+    margin-top: clamp(18px, 3svh, 30px) !important;
+    font-size: clamp(18px, min(1.5vw, 2.8svh), 25px);
   }
+
+  /* ---- The numbers: two by two, each in its own place, a rule above it ---- */
+  .nums {
+    --cg: clamp(40px, 6vw, 112px);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(40px, 7svh, 76px) var(--cg);
+    max-width: 1180px;
+  }
+  .nums > div {
+    min-width: 0;
+    padding-top: clamp(22px, 3.4svh, 34px);
+    border-top: 1px solid #e2e2e4;
+  }
+  /* (one size for all four: as large as the slide allows, and as the longest value fits its column) */
   .nums dt {
-    font-size: clamp(44px, min(5vw, 9svh), 96px);
-    line-height: 1;
+    font-size: min(clamp(46px, min(5.6vw, 10svh), 104px), calc((50cqi - var(--cg) / 2) / (var(--len) * 0.56)));
+    line-height: 0.95;
+    letter-spacing: -0.005em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .nums dt.long {
-    font-size: clamp(30px, min(3vw, 5.6svh), 58px);
-    white-space: normal;
-  }
   .nums dd {
-    max-width: 260px;
-    margin-top: 16px;
-    font-size: clamp(15px, min(1.1vw, 2svh), 18px);
+    max-width: 27em;
+    text-wrap: pretty;
+    margin-top: clamp(12px, 2svh, 20px);
+    font-size: clamp(15px, min(1.15vw, 2.1svh), 19px);
     line-height: 1.5;
     color: #555;
   }
@@ -638,31 +693,32 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
   /* ---- The specs ---- */
   .spec {
     display: grid;
-    gap: 0;
+    max-width: 1180px;
   }
   .spec > div {
     display: grid;
-    grid-template-columns: minmax(140px, 0.32fr) minmax(0, 1fr);
-    column-gap: 32px;
-    padding: clamp(14px, 2.4svh, 22px) 0;
-    border-top: 1px solid #e8e8e8;
+    grid-template-columns: clamp(130px, 15vw, 210px) minmax(0, 1fr);
+    column-gap: clamp(24px, 3vw, 48px);
+    padding: clamp(14px, 2.5svh, 24px) 0;
+    border-top: 1px solid #e2e2e4;
   }
   .spec > div:last-child {
-    border-bottom: 1px solid #e8e8e8;
+    border-bottom: 1px solid #e2e2e4;
   }
   .spec dt {
-    font-size: 12px;
-    letter-spacing: 0.24em;
+    font-size: 11px;
+    letter-spacing: 0.26em;
     color: #8a8a8a;
-    padding-top: 0.35em;
+    padding-top: 0.55em;
   }
   .spec dd {
-    font-size: clamp(17px, min(1.4vw, 2.5svh), 23px);
+    max-width: 46em;
+    font-size: clamp(17px, min(1.35vw, 2.5svh), 22px);
     line-height: 1.4;
   }
   .spec dd.small {
     font-size: clamp(14px, min(1vw, 1.9svh), 16px);
-    line-height: 1.6;
+    line-height: 1.65;
     color: #555;
   }
   .spec .links {
@@ -686,36 +742,6 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     color: #8a8a8a;
   }
 
-  /* ---- Next ---- */
-  .nx {
-    display: inline-block;
-  }
-  .nx:focus-visible {
-    outline: none;
-    text-decoration: underline 1px;
-    text-underline-offset: 10px;
-  }
-  /* the line that fills as the scroll pulls on into the next project */
-  .carry {
-    width: min(320px, 50vw);
-    height: 2px;
-    margin-top: 28px;
-    background: rgba(255, 255, 255, 0.2);
-    overflow: hidden;
-  }
-  .carry span {
-    display: block;
-    height: 100%;
-    background: #fff;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.25s ease-out;
-  }
-  :global(html.dk-leaving) .sl-next .sl-in {
-    opacity: 0;
-    transform: translateY(-3svh);
-    transition: opacity 0.35s ease, transform 0.4s ease;
-  }
 
   /* ---- Motion: only when it is welcome, and only once the page's script can bring it in ---- */
   @media (prefers-reduced-motion: no-preference) {
@@ -782,17 +808,22 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
   @media (max-width: 899px), (max-aspect-ratio: 1/1) {
     .dk {
       --padx: 20px;
+      --bh: 40px;
+      --btop: 14px;
     }
     .dk .cta {
-      top: 14px;
-      height: 36px;
-      padding: 0 14px 0 16px;
+      border-radius: 13px;
+    }
+    .cta-chip {
+      border-radius: 9px;
+    }
+    .cta-t {
+      margin: 0 16px 0 calc(var(--bh) + 10px);
       font-size: 11px;
+      letter-spacing: 0.16em;
     }
     .dk .back {
-      top: 14px;
-      width: 36px;
-      height: 36px;
+      border-radius: 13px;
     }
     .sl {
       height: auto;
@@ -843,8 +874,12 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
       font-size: clamp(30px, 8.5vw, 44px);
     }
     .nums {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      row-gap: 32px;
+      --cg: 0px;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 28px;
+    }
+    .nums dt {
+      font-size: min(52px, calc(100cqi / (var(--len) * 0.56)));
     }
     .spec > div {
       grid-template-columns: minmax(0, 1fr);
@@ -854,6 +889,13 @@ const nextHero = p.next.card ? p.next.card.replace(/card-1$/, "hero") : null;
     .sl-n .sl-in,
     .sl-spec .sl-in {
       padding: 80px var(--padx) 56px;
+    }
+  }
+  /* (short windows: the buttons stay clear of the work) */
+  @media (max-height: 640px) and (min-width: 900px) {
+    .dk {
+      --bh: 40px;
+      --btop: 14px;
     }
   }
 </style>

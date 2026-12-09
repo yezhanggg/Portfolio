@@ -4,9 +4,11 @@
 // hairlines: the streets open, a building grows out of every black module, the roofs pale from the
 // code's black to white plates, and the city settles, a small emblem at the end of the name (src/scripts/qr-city.js).
 // Drag the city to turn it; click it and it folds back into the code where it stands.
-// On the left: BACK, the name with the city at its end, and the project in front; CONTACT in the corner. On the right: the work, a deck of thick cards
-// (src/scripts/card-deck.js). Scroll anywhere (or drag, swipe, the arrow keys) to turn it; the card
-// in front plays its project and opens its page under /work (src/pages/work).
+// Top left: BACK, and the name with the city at its end; bottom left: CONTACT. On the right: the
+// work, a deck of thick cards (src/scripts/card-deck.js), the project in front named just left of
+// it, set right against the card (after the arc card carousel on 21st.dev, mirrored). Scroll
+// anywhere (or drag, swipe, the arrow keys) to turn it; the card in front plays its project and
+// opens its page under /work (src/pages/work).
 import Base from "../layouts/Base.astro";
 import { qrMatrix } from "../lib/qrcodegen.js";
 import { pose, transform } from "../scripts/card-deck.js";
@@ -151,12 +153,11 @@ const ICON = {
         </figure>
         </div>
       </header>
+    </div>
 
-      <div class="cap rv" id="cap" aria-live="polite" style="--d: 1.8s">
-        <a class="cap-title" href={FIRST.href}><span class="u">{FIRST.title}</span></a>
-        <p class="cap-year">{FIRST.year}</p>
-      </div>
-
+    <div class="cap rv" id="cap" aria-live="polite" style="--d: 1.8s">
+      <a class="cap-title" href={FIRST.href}><span class="u">{FIRST.title}</span></a>
+      <p class="cap-year">{FIRST.year}</p>
     </div>
 
     <section class="deck rv" data-deck aria-label="Selected work" style="--d: 1.65s">
@@ -247,15 +248,49 @@ const ICON = {
   const start = !full() && Number.isInteger(saved) && saved > 0 && saved < N ? saved : 0;
   const remember = (i: number) => sessionStorage.setItem("pf-at", String(i));
 
-  let shown = -1;
+  // The name swaps as the card in front changes: the old one lifts away, the new one rises in, the
+  // way the deck turned (the next card waits below).
+  let shown = -1, swap = 0;
+  const lines = [capTitle, capYear];
+  const write = (d: DOMStringMap) => ((capName.textContent = d.title!), (capYear.textContent = d.year!));
   function show(i: number) {
     const d = cards[i].dataset;
-    if (shown >= 0 && !still) cap.animate([{ opacity: 0.2, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    const step = ((((i - shown) % N) + N + Math.floor(N / 2)) % N) - Math.floor(N / 2);
+    const dir = step < 0 ? -1 : 1;
+    const first = shown < 0;
     shown = i;
-    capYear.textContent = d.year!;
-    capName.textContent = d.title!;
     capTitle.href = cards[i].href;
     playFront();
+    if (first || still) return write(d);
+    const token = ++swap;
+    // (from wherever it is now, if it was still arriving)
+    lines.forEach((el) =>
+      el.getAnimations().forEach((a) => {
+        try {
+          a.commitStyles();
+        } catch {}
+        a.cancel();
+      }),
+    );
+    const out = lines.map((el, k) =>
+      el.animate([{ opacity: 0, transform: `translateY(${-10 * dir}px)` }], { duration: 170, delay: k * 35, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }),
+    );
+    Promise.all(out.map((a) => a.finished))
+      .then(() => {
+        if (token !== swap) return;
+        write(d);
+        lines.forEach((el, k) => {
+          el.getAnimations().forEach((a) => a.cancel());
+          el.style.opacity = el.style.transform = "";
+          el.animate([{ opacity: 0, transform: `translateY(${16 * dir}px)` }, { opacity: 1, transform: "none" }], {
+            duration: 680,
+            delay: k * 70,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "backwards",
+          });
+        });
+      })
+      .catch(() => {});
   }
   // Only the card in front plays, and only once the page is open.
   function playFront() {
@@ -268,7 +303,15 @@ const ICON = {
   }
   new MutationObserver(playFront).observe(root, { attributes: true, attributeFilter: ["class"] });
 
-  const deck = mount(stage, { start, still, busy: full, onActive: show, onOpen: remember });
+  const pro = document.querySelector<HTMLElement>(".pro")!;
+  const deck = mount(stage, {
+    start,
+    still,
+    busy: full,
+    onActive: show,
+    onOpen: remember,
+    onMeasure: (seen: number) => pro.style.setProperty("--seen", `${seen.toFixed(1)}px`),
+  });
   capTitle.addEventListener("click", () => remember(deck.active()));
   document.querySelectorAll<HTMLAnchorElement>("[data-go]").forEach((a) => {
     const i = Number(a.dataset.go);
@@ -326,16 +369,20 @@ const ICON = {
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --G: 37; /* modules across the slot: the 29 of the code and a quiet zone of 4 on each side */
     --slot: calc(var(--m, 10px) * var(--G));
+    --edge: calc(40px * var(--uz, 1)); /* the corners: BACK and the name top left, CONTACT bottom left */
+    --pad-r: max(56px, 6vw); /* (the deck a little in from the right) */
+    --deck-w: min(54vw, 780px);
+    --seen: max(160px, min(var(--deck-w) - 24px, 600px * var(--uz, 1), 62dvh)); /* the card in front, as seen (card-deck.js measures it) */
     position: relative;
     z-index: 1;
     box-sizing: border-box;
     height: 100dvh;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(54vw, 780px);
+    grid-template-columns: minmax(0, 1fr) var(--deck-w);
     column-gap: 40px;
     max-width: calc(1600px * var(--uz, 1));
     margin: 0 auto;
-    padding: 0 max(56px, 6vw) 0 56px; /* (the deck a little in from the right) */
+    padding: 0 var(--pad-r) 0 var(--edge);
     overflow: hidden;
     font-family: "dinneuzeitgroteskltw01-_812426", sans-serif;
     color: #000;
@@ -427,60 +474,62 @@ const ICON = {
     transform: none;
   }
 
-  /* ---- Left: the name, the project in front, contact ---- */
+  /* ---- Top left: BACK, and right under it the name, the city at its end ---- */
   .pro-panel {
     grid-column: 1;
     grid-row: 1;
-    display: grid;
-    grid-template-rows: auto auto 1fr;
+    align-self: start;
     min-width: 0;
-    padding: 56px 0 110px; /* (CONTACT keeps the corner below) */
+    padding-top: 40px;
     zoom: var(--uz, 1); /* larger laptops: the words grow with the screen (Base.astro) */
   }
   /* the name and PORTFOLIO: one face, one size */
   .pro h1 {
-    font-size: clamp(24px, 2.2vw, 34px);
-    line-height: 1.08;
+    font-size: 1em;
+    line-height: 1;
     letter-spacing: 0.06em;
     white-space: nowrap;
   }
-  .pro-head {
-    grid-row: 1;
-  }
-  /* CONTACT, beside the city in the corner; its list unfolds upwards */
+  /* CONTACT, in the corner below */
   .pro-links {
     position: absolute;
     z-index: 2;
-    left: 56px;
-    bottom: 48px;
-    width: min(380px, 36vw);
+    left: var(--edge);
+    bottom: var(--edge);
     display: flex;
-    flex-direction: column;
   }
-  /* the project in front: set in, in purple, so it reads as a project's name */
+  /* The project in front, named just left of the card, set right against it and level with its
+     middle; in purple, so it reads as a project's name (the arc card carousel's caption, mirrored). */
   .cap {
     --project: #7c3aed;
-    grid-row: 3;
-    align-self: center;
-    max-width: 420px;
-    padding-left: 40px;
+    --gap: clamp(32px, 4.6dvh, 64px);
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: var(--edge);
+    right: calc(var(--pad-r) + var(--deck-w) / 2 + var(--seen) / 2 + var(--gap));
+    translate: 0 -50%;
+    text-align: right;
+    pointer-events: none;
   }
   .pro .cap-title {
     display: inline-block;
     color: var(--project);
-    font-size: clamp(28px, 2.6vw, 40px);
-    line-height: 1.1;
-    letter-spacing: 0.01em;
+    font-size: clamp(30px, 3.3vw, calc(52px * var(--uz, 1)));
+    line-height: 1.02;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
   }
   .cap-title:focus-visible {
     outline: none;
   }
   .cap-year {
-    margin-top: 10px !important;
-    font-size: 15px;
-    letter-spacing: 0.06em;
+    margin-top: 14px !important;
+    font-size: calc(13px * var(--uz, 1));
+    letter-spacing: 0.18em;
+    font-variant-numeric: tabular-nums;
     color: var(--project);
-    opacity: 0.6;
+    opacity: 0.55;
   }
   /* the underline draws across */
   .u {
@@ -508,10 +557,10 @@ const ICON = {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
-    min-width: 40px;
+    height: 38px;
+    min-width: 38px;
     box-sizing: border-box;
-    padding: 0 11px;
+    padding: 0 10px;
     border: 1px solid #e2e2e2;
     border-radius: 999px;
     background: #fff;
@@ -572,12 +621,15 @@ const ICON = {
     transition: opacity 0.35s ease 0.1s, padding 0.45s var(--ease);
   }
   .pro .back-top {
-    margin-bottom: 22px;
+    margin-bottom: 16px;
   }
   .pro-links {
-    gap: 10px;
-    flex-direction: row !important;
+    gap: 8px;
     align-items: center;
+  }
+  /* the CONTACT icons scale with the screen, as the corner above does */
+  .pro-links .pill {
+    zoom: var(--uz, 1);
   }
 
   /* ---- Middle: the deck of thick cards (placed by card-deck.js) ---- */
@@ -697,11 +749,14 @@ const ICON = {
   }
 
   /* ---- Right: where the city settles (the code + quiet zone, square) ---- */
-  /* the city's slot: a small emblem at the end of the name */
+  /* the city's slot: a small emblem at the end of the name. The row is only as tall as the name, so
+     BACK sits close above it; the emblem, taller, hangs level with the name's middle. */
   .name-row {
     display: flex;
     align-items: center;
-    gap: 30px;
+    gap: 26px;
+    height: 1em;
+    font-size: clamp(24px, 2.2vw, 34px);
   }
   .pro-stage {
     flex: none;
@@ -756,11 +811,11 @@ const ICON = {
       grid-column: 1;
       align-self: center;
     }
-    .pro h1 {
+    .name-row {
       font-size: clamp(18px, 5.2vw, 26px);
     }
     .pro .back-top {
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .deck {
       grid-column: 1;
@@ -770,21 +825,30 @@ const ICON = {
       overflow-y: clip; /* (the far cards lie at the edges of its own band, not over the words) */
     }
     .cap {
+      position: static;
       grid-row: 3;
       grid-column: 1;
-      max-width: none;
+      translate: none;
+      text-align: left;
       padding-top: 6px;
-      padding-left: 24px;
+    }
+    .pro .cap-title {
+      font-size: clamp(26px, 7.4vw, 34px);
+    }
+    .cap-year {
+      margin-top: 8px !important;
     }
     .pro-links {
       position: static;
-      width: auto;
       grid-row: 4;
       grid-column: 1;
       padding-top: 18px;
     }
+    .pro-links .pill {
+      zoom: 1;
+    }
     .name-row {
       gap: 16px;
     }
-    }
+  }
 </style>
