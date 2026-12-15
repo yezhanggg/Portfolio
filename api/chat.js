@@ -1,11 +1,11 @@
-// POST /api/chat — proxies the widget's conversation to Claude and streams the reply back
-// as plain text. The Anthropic key lives only in the ANTHROPIC_API_KEY environment variable.
+// POST /api/chat — proxies the widget's conversation to DeepSeek and streams the reply back
+// as plain text. The key lives only in the DEEPSEEK_API_KEY environment variable.
 
 import { SYSTEM_PROMPT } from "./_prompt.js";
 
-const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
-// Haiku: the smallest, cheapest Claude model — plenty for a site guide.
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
+// DeepSeek's strongest model (V4 Pro). Thinking is switched off below so short replies start at once.
+const MODEL = process.env.DEEPSEEK_MODEL || "deepseek-v4-pro";
 
 const ALLOWED_ORIGINS = new Set([
   "https://yezhang.ai",
@@ -65,7 +65,7 @@ export async function POST(request) {
     return reply(429, "You're sending messages a bit fast — try again in a few minutes.", origin);
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.DEEPSEEK_API_KEY) {
     return reply(503, "The assistant isn't set up yet — please check back soon.", origin);
   }
 
@@ -80,7 +80,7 @@ export async function POST(request) {
     .filter((m) => (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string")
     .slice(-MAX_TURNS)
     .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
-  while (messages.length && messages[0].role !== "user") messages.shift(); // Claude starts on a user turn
+  while (messages.length && messages[0].role !== "user") messages.shift(); // the conversation starts on a user turn
 
   if (!messages.length || messages[messages.length - 1].role !== "user") {
     return reply(400, "Bad request", origin);
@@ -90,36 +90,35 @@ export async function POST(request) {
   const page = body?.page;
   const path = typeof page?.path === "string" ? page.path.slice(0, 120).replace(/[^\w\-./%~]/g, "") : "";
   const title = typeof page?.title === "string" ? page.title.slice(0, 120).replace(/[\r\n]/g, " ") : "";
-  // The fixed prompt is marked for caching so repeat visitors are billed for it at the cache
-  // rate; the page line comes after it so it doesn't break the cached prefix.
-  const system = [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }];
+  // DeepSeek caches repeated prefixes on its own; the page line comes after the fixed prompt
+  // so it doesn't break the cached prefix.
+  let system = SYSTEM_PROMPT;
   if (path) {
-    system.push({ type: "text", text: `The visitor is currently on https://yezhang.ai${path}${title ? ` ("${title}")` : ""}.` });
+    system += `\n\nThe visitor is currently on https://yezhang.ai${path}${title ? ` ("${title}")` : ""}.`;
   }
 
-  const upstream = await fetch(ANTHROPIC_URL, {
+  const upstream = await fetch(DEEPSEEK_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-api-key": process.env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
+      Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
     },
     body: JSON.stringify({
       model: MODEL,
-      system,
-      messages,
+      messages: [{ role: "system", content: system }, ...messages],
       max_tokens: MAX_TOKENS,
+      thinking: { type: "disabled" },
       stream: true,
     }),
   }).catch(() => null);
 
   if (!upstream || !upstream.ok || !upstream.body) {
     const detail = upstream ? `${upstream.status} ${await upstream.text().catch(() => "")}` : "network error";
-    console.error("Anthropic error:", detail.slice(0, 500));
+    console.error("DeepSeek error:", detail.slice(0, 500));
     return reply(502, "The assistant is having trouble right now — please try again later.", origin);
   }
 
-  // Turn Claude's SSE stream into a plain text stream of the reply.
+  // Turn DeepSeek's SSE stream into a plain text stream of the reply.
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   let buffer = "";
@@ -132,10 +131,10 @@ export async function POST(request) {
         for (const line of lines) {
           if (!line.startsWith("data:")) continue;
           const data = line.slice(5).trim();
-          if (!data) continue;
+          if (!data || data === "[DONE]") continue;
           try {
             const event = JSON.parse(data);
-            const text = event.type === "content_block_delta" ? event.delta?.text : "";
+            const text = event.choices?.[0]?.delta?.content;
             if (text) controller.enqueue(encoder.encode(text));
           } catch {
             // ignore partial / keep-alive lines
